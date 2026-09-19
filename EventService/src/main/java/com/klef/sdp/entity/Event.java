@@ -1,0 +1,64 @@
+package com.klef.sdp.entity;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@NoArgsConstructor
+@AllArgsConstructor
+@Data
+@Entity
+@Builder
+@Table(name="event_table")
+public class Event {
+	
+	@Id
+	@GeneratedValue(strategy=GenerationType.IDENTITY)
+	private int eventId;
+	
+	@Column(name="event",nullable=false)
+	private String eventName;
+	
+	@Column(nullable=false)
+	private int totalSeats;
+	
+	@Column(name="total_seats",nullable=false)
+	private int availableSeats;
+	
+	@Column(name="event_date",nullable=false)
+	private LocalDate eventDate;
+	
+	@Column(name="event_time",nullable=false)
+	private LocalTime eventTime;
+	
+	@Column(nullable=false)
+	private double price;
+	
+	@Column(nullable=false)
+	private String description;
+	
+	@CreationTimestamp
+	private LocalDateTime createdAt;
+	
+	@UpdateTimestamp
+	private LocalDateTime updatedAt;
+
+
+		
+	}
+
+
