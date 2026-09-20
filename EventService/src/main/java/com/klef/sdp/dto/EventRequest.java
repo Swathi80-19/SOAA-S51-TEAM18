@@ -24,31 +24,19 @@ import lombok.NoArgsConstructor;
 public class EventRequest {
 	
 	@NotNull(message="Event Name is Mandatory!")
-	@Column(name="event",nullable=false)
 	private String eventName;
 	
 	@NotNull(message="Total Seats is required")
-	@Column(nullable=false)
 	private int totalSeats;
 	
-	@Column(nullable=false)
 	private int availableSeats;
 	
-	@Column(nullable=false)
 	private LocalDate eventDate;
 	
-	@Column(name="event_time",nullable=false)
 	private LocalTime eventTime;
 	
-	
-	
-	@Column(nullable=false)
 	private String description;
 	
-	@Column(nullable=false)
 	private double price;
-	
-	@UpdateTimestamp
-	private LocalDateTime updatedAt;
 
 }

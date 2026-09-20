@@ -18,10 +18,19 @@ public class EventServiceImpl implements EventService{
 	private EventRepository repo;
 
 	@Override
-	public EventResponse addEvent(Event e) {
+	public EventResponse addEvent(EventRequest e) {
 		// TODO Auto-generated method stub
-		repo.save(e);
-		return mapToResponse(e);
+		Event es=Event.builder()
+			.eventName(e.getEventName())
+			.eventTime(e.getEventTime())
+			.totalSeats(e.getTotalSeats())
+			.availableSeats(e.getAvailableSeats())
+			.description(e.getDescription())
+			.eventDate(e.getEventDate())
+			.price(e.getPrice())
+			.build();
+		repo.save(es);
+		return mapToResponse(es);
 	}
 	
 	public EventResponse mapToResponse(Event e) {
@@ -32,7 +41,9 @@ public class EventServiceImpl implements EventService{
 				.eventDate(e.getEventDate())
 				.eventTime(e.getEventTime())
 				.availableSeats(e.getAvailableSeats())
-				.price(e.getPrice()).build();
+				.price(e.getPrice())
+				.totalSeats(e.getTotalSeats())
+				.description(e.getDescription()).build();
 	}
 
 	@Override
@@ -40,18 +51,16 @@ public class EventServiceImpl implements EventService{
 		// TODO Auto-generated method stub
 		Event event= repo.findByEventId(eventId).orElseThrow(() ->
 								new EventNotFoundException("Event not found"+eventId));
-		Event updatedEvent = Event.builder()
-		        .eventId(event.getEventId())
-		        .eventName(e.getEventName())
-		        .totalSeats(e.getTotalSeats())
-		        .availableSeats(e.getAvailableSeats())
-		        .eventDate(e.getEventDate())
-		        .eventTime(e.getEventTime())
-		        .description(e.getDescription())
-		        .price(e.getPrice())
-		        .build();
-		repo.save(updatedEvent);
-		return mapToResponse(updatedEvent);
+
+		        event.setEventName(e.getEventName());
+		        event.setTotalSeats(e.getTotalSeats());
+		        event.setAvailableSeats(e.getAvailableSeats());
+		        event.setEventDate(e.getEventDate());
+		        event.setEventTime(e.getEventTime());
+		        event.setDescription(e.getDescription());
+		        event.setPrice(e.getPrice());
+		repo.save(event);
+		return mapToResponse(event);
 		
 	}
 
@@ -61,6 +70,8 @@ public class EventServiceImpl implements EventService{
 		Event event= repo.findByEventId(eventId).orElseThrow(() ->
 								new EventNotFoundException("Event not found"+eventId));
 		repo.delete(event);
+		
+		System.out.print("Event Deleted Successfully!");
 		
 		
 	}
@@ -83,6 +94,8 @@ public class EventServiceImpl implements EventService{
 
 		return mapToResponse(event); 
 	}
+
+
 
 
 	
