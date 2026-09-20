@@ -19,7 +19,6 @@ public class EventServiceImpl implements EventService{
 
 	@Override
 	public EventResponse addEvent(EventRequest e) {
-		// TODO Auto-generated method stub
 		Event es=Event.builder()
 			.eventName(e.getEventName())
 			.eventTime(e.getEventTime())
@@ -32,9 +31,8 @@ public class EventServiceImpl implements EventService{
 		repo.save(es);
 		return mapToResponse(es);
 	}
-	
-	public EventResponse mapToResponse(Event e) {
 
+	public EventResponse mapToResponse(Event e) {
 		return EventResponse.builder()
 				.eventId(e.getEventId())
 				.eventName(e.getEventName())
@@ -48,7 +46,6 @@ public class EventServiceImpl implements EventService{
 
 	@Override
 	public EventResponse updateEventById(int eventId,EventRequest e) {
-		// TODO Auto-generated method stub
 		Event event= repo.findByEventId(eventId).orElseThrow(() ->
 								new EventNotFoundException("Event not found"+eventId));
 
@@ -66,7 +63,6 @@ public class EventServiceImpl implements EventService{
 
 	@Override
 	public void removeEventById(int eventId) {
-		// TODO Auto-generated method stub
 		Event event= repo.findByEventId(eventId).orElseThrow(() ->
 								new EventNotFoundException("Event not found"+eventId));
 		repo.delete(event);
@@ -78,7 +74,6 @@ public class EventServiceImpl implements EventService{
 
 	@Override
 	public List<EventResponse> displayEvents() {
-		// TODO Auto-generated method stub
 		List<Event> events=repo.findAll();
 		return events.stream()
 				.map(this::mapToResponse)
@@ -87,18 +82,10 @@ public class EventServiceImpl implements EventService{
 
 	@Override
 	public EventResponse displayEventById(int eventId) {
-		// TODO Auto-generated method stub
 		Event event = repo.findByEventId(eventId)
 	            .orElseThrow(() ->
 	                    new EventNotFoundException("Event not found " + eventId));
 
 		return mapToResponse(event); 
 	}
-
-
-
-
-	
-	
-
 }
