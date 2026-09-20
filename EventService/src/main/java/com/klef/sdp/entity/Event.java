@@ -33,10 +33,10 @@ public class Event {
 	@Column(name="event",nullable=false)
 	private String eventName;
 	
-	@Column(nullable=false)
+	@Column(nullable=false,name="total_seats")
 	private int totalSeats;
 	
-	@Column(name="total_seats",nullable=false)
+	@Column(name="available_seats",nullable=false)
 	private int availableSeats;
 	
 	@Column(name="event_date",nullable=false)
