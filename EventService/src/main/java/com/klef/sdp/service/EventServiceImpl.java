@@ -10,6 +10,8 @@ import com.klef.sdp.entity.Event;
 import com.klef.sdp.exception.EventNotFoundException;
 import com.klef.sdp.repository.EventRepository;
 
+import jakarta.transaction.Transactional;
+
 
 @Service
 public class EventServiceImpl implements EventService{
@@ -19,16 +21,21 @@ public class EventServiceImpl implements EventService{
 
 	@Override
 	public EventResponse addEvent(EventRequest e) {
-		Event es=Event.builder()
+
+		Event es = Event.builder()
 			.eventName(e.getEventName())
 			.eventTime(e.getEventTime())
 			.totalSeats(e.getTotalSeats())
-			.availableSeats(e.getAvailableSeats())
+			.availableSeats(e.getTotalSeats())
+			.heldSeats(0)
+			.bookedSeats(0)
 			.description(e.getDescription())
 			.eventDate(e.getEventDate())
 			.price(e.getPrice())
 			.build();
+
 		repo.save(es);
+
 		return mapToResponse(es);
 	}
 
@@ -39,9 +46,12 @@ public class EventServiceImpl implements EventService{
 				.eventDate(e.getEventDate())
 				.eventTime(e.getEventTime())
 				.availableSeats(e.getAvailableSeats())
+				.heldSeats(e.getHeldSeats())
+				.bookedSeats(e.getBookedSeats())
 				.price(e.getPrice())
 				.totalSeats(e.getTotalSeats())
-				.description(e.getDescription()).build();
+				.description(e.getDescription())
+				.build();
 	}
 
 	@Override
@@ -88,4 +98,47 @@ public class EventServiceImpl implements EventService{
 
 		return mapToResponse(event); 
 	}
-}
+
+	@Override
+	@Transactional 
+	public boolean holdSeats(int eventId, int seatCount) {
+
+		int updatedRows = repo.holdSeats(eventId, seatCount);
+
+		return updatedRows > 0;
+	}
+
+	@Override
+	@Transactional
+	public boolean confirmSeats(int eventId, int seatCount) {
+
+		int updatedRows = repo.confirmSeats(eventId, seatCount);
+
+		return updatedRows > 0;
+	} 
+
+	@Override
+	@Transactional
+	public boolean releaseHeldSeats(int eventId, int seatCount) {
+
+		int updatedRows = repo.releaseHeldSeats(
+			eventId,
+			seatCount
+		);
+
+		return updatedRows > 0;
+	}
+
+	@Override
+	@Transactional
+	public boolean releaseBookedSeats(int eventId, int seatCount) {
+
+		int updatedRows = repo.releaseBookedSeats(
+			eventId,
+			seatCount
+		);
+
+		return updatedRows > 0;
+	}
+
+} 

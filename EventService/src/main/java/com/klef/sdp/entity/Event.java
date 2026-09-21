@@ -50,14 +50,18 @@ public class Event {
 	
 	@Column(nullable=false)
 	private String description;
+
+	@Column(name="held_seats", nullable=false)
+	private int heldSeats;
+
+	@Column(name="booked_seats", nullable=false)
+	private int bookedSeats;
 	
 	@CreationTimestamp
 	private LocalDateTime createdAt;
 	
 	@UpdateTimestamp
 	private LocalDateTime updatedAt;
-
-
 		
 	}
 

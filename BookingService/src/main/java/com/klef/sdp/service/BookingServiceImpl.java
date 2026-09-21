@@ -6,49 +6,50 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.klef.sdp.client.EventClient;
 import com.klef.sdp.dto.AvailabilityResponse;
 import com.klef.sdp.dto.BookingResponse;
+import com.klef.sdp.dto.EventResponse;
 import com.klef.sdp.dto.HoldRequest;
-import com.klef.sdp.dto.InventoryRequest;
-import com.klef.sdp.dto.InventoryResponse;
 import com.klef.sdp.entity.Booking;
 import com.klef.sdp.entity.BookingStatus;
-import com.klef.sdp.entity.EventInventory;
 import com.klef.sdp.entity.HoldStatus;
 import com.klef.sdp.entity.SeatHold;
 import com.klef.sdp.exception.BookingNotFoundException;
 import com.klef.sdp.exception.InsufficientSeatsException;
 import com.klef.sdp.repository.BookingRepository;
-import com.klef.sdp.repository.EventInventoryRepository;
 import com.klef.sdp.repository.SeatHoldRepository;
 
 import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
 
 @Service
+@RequiredArgsConstructor
 public class BookingServiceImpl implements BookingService {
+
+    private final EventClient eventClient;
 
     @Autowired
     private BookingRepository bookingrepo;
-
-    @Autowired
-    private EventInventoryRepository eventrepo;
 
     @Autowired
     private SeatHoldRepository seatholdrepo;
 
     @Override
     public AvailabilityResponse checkAvailability(int eventId) {
-        EventInventory inventory = eventrepo
-                                    .findById(eventId)
-                                    .orElseThrow(() -> 
-                                    new RuntimeException("Event inventory not found"));
+        EventResponse inventory = eventClient.checkAvailability(eventId);
 
         return AvailabilityResponse.builder()
                 .eventId(inventory.getEventId())
                 .totalSeats(inventory.getTotalSeats())
                 .availableSeats(inventory.getAvailableSeats())
-                .heldSeats(inventory.getHeldSeats())
-                .bookedSeats(inventory.getBookedSeats())
+                .eventName(inventory.getEventName())
+                .eventDate(inventory.getEventDate())
+                .eventTime(inventory.getEventTime())
+                .price(inventory.getPrice())
+                .description(inventory.getDescription())
+                .seatsHeld(inventory.getHeldSeats())
+                .seatsBooked(inventory.getBookedSeats())
                 .build();
     }
 
@@ -56,14 +57,14 @@ public class BookingServiceImpl implements BookingService {
     @Transactional 
     public BookingResponse holdSeats(HoldRequest request) {
         //atomically hold the requested seats 
-        int updatedRows = eventrepo.holdSeats(
+        boolean seatsHeld = eventClient.holdSeats(
             request.getEventId(),
             request.getSeatCount()
         );
 
         //if no rows were updated, seats are unavailable
-        if (updatedRows == 0) {
-            throw new InsufficientSeatsException("Not enought seats are available");
+        if (!seatsHeld) {
+            throw new InsufficientSeatsException("Not enough seats are available");
         }
 
         //create the booking 
@@ -101,29 +102,6 @@ public class BookingServiceImpl implements BookingService {
 
     @Override
     @Transactional
-    public InventoryResponse createInventory(InventoryRequest request) {
-
-        EventInventory inventory = EventInventory.builder()
-                .eventId(request.getEventId())
-                .totalSeats(request.getTotalSeats())
-                .availableSeats(request.getTotalSeats())
-                .heldSeats(0)
-                .bookedSeats(0)
-                .build();
-
-        inventory = eventrepo.save(inventory);
-
-        return InventoryResponse.builder()
-                .eventId(inventory.getEventId())
-                .totalSeats(inventory.getTotalSeats())
-                .availableSeats(inventory.getAvailableSeats())
-                .heldSeats(inventory.getHeldSeats())
-                .bookedSeats(inventory.getBookedSeats())
-                .build();
-    }
-
-    @Override
-    @Transactional
     public BookingResponse confirmBooking(int bookingId) {
         Booking booking = bookingrepo.findById(bookingId)
             .orElseThrow(() -> 
@@ -140,15 +118,16 @@ public class BookingServiceImpl implements BookingService {
         seatHold.setHoldStatus(HoldStatus.CONVERTED);
         seatholdrepo.save(seatHold);
 
-        EventInventory inventory = eventrepo.findById(booking.getEventId())
-            .orElseThrow( () -> 
-                new RuntimeException("Event Inventory not found"));
+        boolean seatsConfirmed = eventClient.confirmSeats(
+            booking.getEventId(),
+            booking.getSeatsBooked()
+        );
 
-        inventory.setHeldSeats(inventory.getHeldSeats() - booking.getSeatsBooked());
-
-        inventory.setBookedSeats(inventory.getBookedSeats() + booking.getSeatsBooked());
-
-        eventrepo.save(inventory);
+        if (!seatsConfirmed) {
+            throw new RuntimeException(
+                "Unable to confirm seats in EventService"
+            );
+        }
 
         booking.setBookingStatus(BookingStatus.CONFIRMED);
 
@@ -157,7 +136,7 @@ public class BookingServiceImpl implements BookingService {
         return BookingResponse.builder()
             .bookingId(booking.getBookingId())
             .eventId(booking.getEventId())
-            .userId(booking.getBookingId())
+            .userId(booking.getUserId())
             .seatsBooked(booking.getSeatsBooked())
             .bookingStatus(booking.getBookingStatus())
             .createdAt(booking.getCreatedAt())
@@ -166,44 +145,61 @@ public class BookingServiceImpl implements BookingService {
     }
 
     @Override
-    @Transactional 
+    @Transactional
     public BookingResponse cancelBooking(int bookingId) {
+
         Booking booking = bookingrepo.findById(bookingId)
-            .orElseThrow(() -> 
+            .orElseThrow(() ->
                 new BookingNotFoundException("Booking not found."));
-        
+
         if (booking.getBookingStatus() == BookingStatus.CANCELLED) {
             throw new RuntimeException("Booking already cancelled.");
         }
 
-        EventInventory inventory = eventrepo.findById(booking.getEventId())
-            .orElseThrow(() -> 
-                new RuntimeException("Event Inventory not found")); 
-        
         int seats = booking.getSeatsBooked();
 
         if (booking.getBookingStatus() == BookingStatus.HELD) {
+
             SeatHold seatHold = seatholdrepo
                 .findByBookingIdAndHoldStatus(
                     bookingId,
                     HoldStatus.ACTIVE
                 )
                 .orElseThrow(() ->
-                new RuntimeException("Active seat hold not found"));
+                    new RuntimeException("Active seat hold not found"));
+
+            boolean released = eventClient.releaseHeldSeats(
+                booking.getEventId(),
+                seats
+            );
+
+            if (!released) {
+                throw new RuntimeException(
+                    "Unable to release held seats in EventService"
+                );
+            }
 
             seatHold.setHoldStatus(HoldStatus.RELEASED);
             seatholdrepo.save(seatHold);
 
-            inventory.setHeldSeats(inventory.getHeldSeats() - seats);
         } else if (booking.getBookingStatus() == BookingStatus.CONFIRMED) {
-            inventory.setBookedSeats(inventory.getBookedSeats() - seats);
+
+            boolean released = eventClient.releaseBookedSeats(
+                booking.getEventId(),
+                seats
+            );
+
+            if (!released) {
+                throw new RuntimeException(
+                    "Unable to release booked seats in EventService"
+                );
+            }
+
         } else {
-            throw new RuntimeException("Only HELD or CONFIRMED bookings can be cancelled");
+            throw new RuntimeException(
+                "Only HELD or CONFIRMED bookings can be cancelled"
+            );
         }
-
-        inventory.setAvailableSeats(inventory.getAvailableSeats() + seats);
-
-        eventrepo.save(inventory);
 
         booking.setBookingStatus(BookingStatus.CANCELLED);
 
@@ -238,31 +234,39 @@ public class BookingServiceImpl implements BookingService {
     } 
 
     @Override 
-    @Transactional 
+    @Transactional
     public void releaseExpiredHolds() {
-        List<SeatHold> expiredHold = seatholdrepo
-            .findByHoldStatusAndExpiresAtBefore(HoldStatus.ACTIVE, LocalDateTime.now()); 
-        
-        for (SeatHold hold : expiredHold) {
-            EventInventory inventory = eventrepo.findById(hold.getEventId())
-                .orElseThrow(() -> 
-                    new RuntimeException("Event Inventory not found."));
 
-            inventory.setHeldSeats(inventory.getHeldSeats() - hold.getSeatCount());
+        List<SeatHold> expiredHolds =
+            seatholdrepo.findByHoldStatusAndExpiresAtBefore(
+                HoldStatus.ACTIVE,
+                LocalDateTime.now()
+            );
 
-            inventory.setAvailableSeats(inventory.getAvailableSeats() + hold.getSeatCount());
+        for (SeatHold seatHold : expiredHolds) {
 
-            eventrepo.save(inventory);
+            Booking booking = bookingrepo.findById(
+                seatHold.getBookingId()
+            ).orElse(null);
 
-            hold.setHoldStatus(HoldStatus.EXPIRED);
-            seatholdrepo.save(hold); 
+            if (booking == null) {
+                continue;
+            }
 
-            Booking booking = bookingrepo.findById(hold.getBookingId())
-                .orElseThrow(() -> 
-                    new BookingNotFoundException("Booking not found."));
+            boolean released = eventClient.releaseHeldSeats(
+                seatHold.getEventId(),
+                seatHold.getSeatCount()
+            );
+
+            if (!released) {
+                continue;
+            }
+
+            seatHold.setHoldStatus(HoldStatus.EXPIRED);
+            seatholdrepo.save(seatHold);
 
             booking.setBookingStatus(BookingStatus.EXPIRED);
             bookingrepo.save(booking);
         }
-    } 
+    }
 }
