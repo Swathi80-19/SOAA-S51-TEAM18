@@ -20,6 +20,7 @@ import com.klef.sdp.exception.InsufficientSeatsException;
 import com.klef.sdp.repository.BookingRepository;
 import com.klef.sdp.repository.SeatHoldRepository;
 
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
@@ -36,6 +37,10 @@ public class BookingServiceImpl implements BookingService {
     private SeatHoldRepository seatholdrepo;
 
     @Override
+    @CircuitBreaker(
+        name = "EventService", 
+        fallbackMethod = "eventServiceFallback"
+    ) 
     public AvailabilityResponse checkAvailability(int eventId) {
         EventResponse inventory = eventClient.checkAvailability(eventId);
 
@@ -55,6 +60,10 @@ public class BookingServiceImpl implements BookingService {
 
     @Override
     @Transactional 
+    @CircuitBreaker(
+        name = "EventService", 
+        fallbackMethod = "eventServiceFallback"
+    ) 
     public BookingResponse holdSeats(HoldRequest request) {
         //atomically hold the requested seats 
         boolean seatsHeld = eventClient.holdSeats(
@@ -102,6 +111,10 @@ public class BookingServiceImpl implements BookingService {
 
     @Override
     @Transactional
+    @CircuitBreaker(
+        name = "EventService", 
+        fallbackMethod = "eventServiceFallback1"
+    ) 
     public BookingResponse confirmBooking(int bookingId) {
         Booking booking = bookingrepo.findById(bookingId)
             .orElseThrow(() -> 
@@ -146,6 +159,10 @@ public class BookingServiceImpl implements BookingService {
 
     @Override
     @Transactional
+    @CircuitBreaker(
+        name = "EventService", 
+        fallbackMethod = "eventServiceFallback1"
+    ) 
     public BookingResponse cancelBooking(int bookingId) {
 
         Booking booking = bookingrepo.findById(bookingId)
@@ -235,6 +252,10 @@ public class BookingServiceImpl implements BookingService {
 
     @Override 
     @Transactional
+    @CircuitBreaker(
+        name = "EventService", 
+        fallbackMethod = "eventServiceFallback"
+    )
     public void releaseExpiredHolds() {
 
         List<SeatHold> expiredHolds =
@@ -268,5 +289,46 @@ public class BookingServiceImpl implements BookingService {
             booking.setBookingStatus(BookingStatus.EXPIRED);
             bookingrepo.save(booking);
         }
+    }
+
+    // Fallback for checkAvailability
+    public AvailabilityResponse eventServiceFallback(int eventId, Throwable throwable) {
+        System.out.println("================================");
+        System.out.println("Event Service is unavailable! Fallback for checkAvailability executed.");
+        System.out.println("================================");
+        return AvailabilityResponse.builder()
+                .eventId(eventId)
+                .description("Event Service is currently unavailable. Please try again later.")
+                .build();
+    }
+
+    // Fallback for holdSeats
+    public BookingResponse eventServiceFallback(HoldRequest request, Throwable throwable) {
+        System.out.println("================================");
+        System.out.println("Event Service is unavailable! Fallback for holdSeats executed.");
+        System.out.println("================================");
+        return BookingResponse.builder()
+                .eventId(request.getEventId())
+                .userId(request.getUserId())
+                .bookingStatus(BookingStatus.CANCELLED)
+                .build();
+    }
+
+    // Fallback for confirmBooking and cancelBooking
+    public BookingResponse eventServiceFallback1(int bookingId, Throwable throwable) {
+        System.out.println("================================");
+        System.out.println("Event Service is unavailable! Fallback for confirm/cancel booking executed.");
+        System.out.println("================================");
+        return BookingResponse.builder()
+                .bookingId(bookingId)
+                .bookingStatus(BookingStatus.CANCELLED)
+                .build();
+    }
+
+    // Fallback for releaseExpiredHolds
+    public void eventServiceFallback(Throwable throwable) {
+        System.out.println("================================");
+        System.out.println("Event Service is unavailable! Fallback for releaseExpiredHolds executed.");
+        System.out.println("================================");
     }
 }
