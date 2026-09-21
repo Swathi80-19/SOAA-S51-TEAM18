@@ -15,7 +15,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 @Component
-public class JwtFilter extends OncePerRequestFilter {
+public class JwtFilter
+        extends OncePerRequestFilter {
 
     private final JwtUtil jwtUtil;
 
@@ -34,7 +35,8 @@ public class JwtFilter extends OncePerRequestFilter {
                 request.getHeader("Authorization");
 
         if (authorizationHeader != null &&
-                authorizationHeader.startsWith("Bearer ")) {
+                authorizationHeader.startsWith(
+                        "Bearer ")) {
 
             String token =
                     authorizationHeader.substring(7);
@@ -49,7 +51,8 @@ public class JwtFilter extends OncePerRequestFilter {
                     String role =
                             jwtUtil.extractRole(token);
 
-                    UsernamePasswordAuthenticationToken authentication =
+                    UsernamePasswordAuthenticationToken
+                            authentication =
                             new UsernamePasswordAuthenticationToken(
                                     email,
                                     null,
@@ -62,7 +65,9 @@ public class JwtFilter extends OncePerRequestFilter {
 
                     SecurityContextHolder
                             .getContext()
-                            .setAuthentication(authentication);
+                            .setAuthentication(
+                                    authentication
+                            );
                 }
 
             } catch (Exception e) {
@@ -70,10 +75,14 @@ public class JwtFilter extends OncePerRequestFilter {
                 response.setStatus(
                         HttpServletResponse.SC_UNAUTHORIZED
                 );
+
                 return;
             }
         }
 
-        filterChain.doFilter(request, response);
+        filterChain.doFilter(
+                request,
+                response
+        );
     }
 }
