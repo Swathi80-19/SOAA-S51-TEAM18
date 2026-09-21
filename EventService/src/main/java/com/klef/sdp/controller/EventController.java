@@ -32,34 +32,60 @@ public class EventController {
 
 	@PostMapping("/addEvent")
 	public ResponseEntity<EventResponse> addEvent(@RequestBody EventRequest e){
-		
-		
 		return ResponseEntity.ok(service.addEvent(e));
 		
 	}
+
 	@PutMapping("/updateEventById/{eventId}")
 	public ResponseEntity<EventResponse> updateEventById(@PathVariable int eventId, @RequestBody EventRequest e){
 		
 		return ResponseEntity.ok(service.updateEventById(eventId, e));
 		
 	}
+
 	@DeleteMapping("/removeEventById/{eventId}")
 	public void removeEventById(@PathVariable int eventId){
 		
 		service.removeEventById(eventId);
 		
 	}
+
 	@GetMapping("/displayEvents")
 	public ResponseEntity<List<EventResponse>> displayEvents(){
 		
 		return ResponseEntity.ok(service.displayEvents());
 		
 	}
+
 	@GetMapping("/displayEventById/{eventId}")
 	public ResponseEntity<EventResponse> displayEventById(@PathVariable int eventId){
 		
 		return ResponseEntity.ok(service.displayEventById(eventId));
 		
+	}
+
+	@PutMapping("/inventory/hold/{eventId}/{seatCount}")
+	public ResponseEntity<Boolean> holdSeats(@PathVariable int eventId, @PathVariable int seatCount) {
+
+		return ResponseEntity.ok(service.holdSeats(eventId, seatCount));
+	}
+
+	@PutMapping("/inventory/confirm/{eventId}/{seatCount}")
+	public ResponseEntity<Boolean> confirmSeats(@PathVariable int eventId, @PathVariable int seatCount) {
+ 
+		return ResponseEntity.ok(service.confirmSeats(eventId, seatCount));
+	}
+
+	@PutMapping("/inventory/release-held/{eventId}/{seatCount}")
+	public ResponseEntity<Boolean> releaseHeldSeats(@PathVariable int eventId, @PathVariable int seatCount) {
+
+		return ResponseEntity.ok(service.releaseHeldSeats(eventId, seatCount));
+	}
+
+	@PutMapping("/inventory/release-booked/{eventId}/{seatCount}")
+	public ResponseEntity<Boolean> releaseBookedSeats(@PathVariable int eventId, @PathVariable int seatCount) {
+
+		return ResponseEntity.ok(service.releaseBookedSeats(eventId, seatCount));
 	}
 
 }

@@ -5,8 +5,11 @@ import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
-import com.klef.sdp.dto.EventResponse;
 import com.klef.sdp.entity.Event;
+
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 
 @Repository
@@ -14,10 +17,57 @@ public interface EventRepository extends JpaRepository<Event, Integer>{
 	
 	Optional<Event> findByEventId(int eventId);
 
+	@Modifying
+	@Query("""
+		UPDATE Event e
+		SET e.availableSeats = e.availableSeats - :seatCount,
+			e.heldSeats = e.heldSeats + :seatCount
+		WHERE e.eventId = :eventId
+		AND e.availableSeats >= :seatCount
+	""")
+	int holdSeats(
+		@Param("eventId") int eventId,
+		@Param("seatCount") int seatCount
+	);
 
 
+	@Modifying
+	@Query("""
+		UPDATE Event e
+		SET e.heldSeats = e.heldSeats - :seatCount,
+			e.bookedSeats = e.bookedSeats + :seatCount
+		WHERE e.eventId = :eventId
+		AND e.heldSeats >= :seatCount
+	""")
+	int confirmSeats(
+		@Param("eventId") int eventId,
+		@Param("seatCount") int seatCount
+	);
 	
-	
-	
+	@Modifying
+	@Query("""
+		UPDATE Event e
+		SET e.availableSeats = e.availableSeats + :seatCount,
+			e.heldSeats = e.heldSeats - :seatCount
+		WHERE e.eventId = :eventId
+		AND e.heldSeats >= :seatCount
+	""")
+	int releaseHeldSeats(
+		@Param("eventId") int eventId,
+		@Param("seatCount") int seatCount
+	); 
 
+	@Modifying
+	@Query("""
+		UPDATE Event e
+		SET e.availableSeats = e.availableSeats + :seatCount,
+			e.bookedSeats = e.bookedSeats - :seatCount
+		WHERE e.eventId = :eventId
+		AND e.bookedSeats >= :seatCount
+	""")
+	int releaseBookedSeats(
+		@Param("eventId") int eventId,
+		@Param("seatCount") int seatCount
+	);
+	
 }

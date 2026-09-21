@@ -12,8 +12,6 @@ import org.springframework.web.bind.annotation.RestController;
 import com.klef.sdp.dto.AvailabilityResponse;
 import com.klef.sdp.dto.BookingResponse;
 import com.klef.sdp.dto.HoldRequest;
-import com.klef.sdp.dto.InventoryRequest;
-import com.klef.sdp.dto.InventoryResponse;
 import com.klef.sdp.service.BookingService;
 
 import jakarta.validation.Valid;
@@ -21,6 +19,8 @@ import jakarta.validation.Valid;
 @RestController 
 @RequestMapping("/bookings")
 public class BookingController {
+
+    
     
     @Autowired 
     private BookingService bookingService;
@@ -37,17 +37,12 @@ public class BookingController {
 
     @GetMapping("/availability/{eventId}") 
     public ResponseEntity<AvailabilityResponse> checkAvailability(@Valid @PathVariable int eventId) {
-        return ResponseEntity.ok(bookingService.checkAvailability(eventId));
+        return ResponseEntity.ok(bookingService.checkAvailability(eventId)); 
     }
 
     @PostMapping("/hold")
     public ResponseEntity<BookingResponse> holdSeats(@Valid @RequestBody HoldRequest request) {
         return ResponseEntity.ok(bookingService.holdSeats(request));
-    }
-
-    @PostMapping("/inventory")
-    public ResponseEntity<InventoryResponse> createInventory(@Valid @RequestBody InventoryRequest request) {
-        return ResponseEntity.ok(bookingService.createInventory(request)); 
     }
 
     @PostMapping("/confirm/{bookingId}")

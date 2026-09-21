@@ -4,7 +4,6 @@ import java.util.List;
 
 import com.klef.sdp.dto.EventRequest;
 import com.klef.sdp.dto.EventResponse;
-import com.klef.sdp.entity.Event;
 
 public interface EventService {
 	
@@ -18,5 +17,11 @@ public interface EventService {
 	
 	EventResponse displayEventById(int eventId);
 	
+	boolean holdSeats(int eventId, int seatCount); 
 
+	boolean confirmSeats(int eventId, int seatCount); 
+
+	boolean releaseHeldSeats(int eventId, int seatCount);
+
+	boolean releaseBookedSeats(int eventId, int seatCount);
 }
