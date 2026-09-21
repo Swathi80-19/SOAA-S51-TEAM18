@@ -8,7 +8,7 @@ import com.klef.sdp.entity.Event;
 
 public interface EventService {
 	
-	EventResponse addEvent(Event e);
+	EventResponse addEvent(EventRequest e);
 	
 	EventResponse updateEventById(int eventId,EventRequest e);
 	
