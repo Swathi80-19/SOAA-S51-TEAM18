@@ -16,6 +16,7 @@ public interface BookingRepository extends JpaRepository<Booking, Integer> {
 
 
 	@Query("SELECT new com.klef.sdp.dto.UserResponse(b.userId, b.bookingStatus) " +
-		       "FROM Booking b WHERE b.eventId = :eventId")
+		       "FROM Booking b WHERE b.eventId = :eventId " +
+		       "AND b.bookingStatus = com.klef.sdp.entity.BookingStatus.CONFIRMED")
 	List<UserResponse> findUsersByEventId(@Param("eventId") int eventId);
 }

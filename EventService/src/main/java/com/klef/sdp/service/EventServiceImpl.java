@@ -4,6 +4,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.klef.sdp.client.BookingClient;
 import com.klef.sdp.dto.EventRequest;
 import com.klef.sdp.dto.EventResponse;
 import com.klef.sdp.dto.UserResponse;
@@ -19,6 +20,9 @@ public class EventServiceImpl implements EventService{
 	
 	@Autowired
 	private EventRepository repo;
+	
+	@Autowired
+	private BookingClient bookingclient;
 
 	@Override
 	public EventResponse addEvent(EventRequest e) {
@@ -35,9 +39,9 @@ public class EventServiceImpl implements EventService{
 			.price(e.getPrice())
 			.build();
 
-		repo.save(es);
+		Event savedEvent = repo.save(es);
 
-		return mapToResponse(es);
+		return mapToResponse(savedEvent);
 	}
 
 	public EventResponse mapToResponse(Event e) {
@@ -46,6 +50,8 @@ public class EventServiceImpl implements EventService{
 				.eventName(e.getEventName())
 				.eventDate(e.getEventDate())
 				.eventTime(e.getEventTime())
+				.createdAt(e.getCreatedAt())
+				.updatedAt(e.getUpdatedAt())
 				.availableSeats(e.getAvailableSeats())
 				.heldSeats(e.getHeldSeats())
 				.bookedSeats(e.getBookedSeats())
@@ -142,16 +148,29 @@ public class EventServiceImpl implements EventService{
 
 		return updatedRows > 0;
 	}
-
+	
 	@Override
 	public List<UserResponse> getUsersByEventId(int eventId) {
 		// TODO Auto-generated method stub
-		
-		
-		
-		return null;
+		return bookingclient.displayUsersByEventId(eventId);
 	}
 
+	@Override
+	public List<EventResponse> findEventsByPriceLessThan(double price) {
+		
+		if (price < 0) {
+		    throw new IllegalArgumentException("Price cannot be negative");
+		}
+		
+	    List<Event> e = repo.findByPriceLessThan(price);
+	    
+	    if (e.isEmpty()) {
+	        throw new EventNotFoundException("No events found below price: " + price);
+	    }
 
+	    return e.stream()
+	            .map(this::mapToResponse)
+	            .toList();
+	}
 
 } 

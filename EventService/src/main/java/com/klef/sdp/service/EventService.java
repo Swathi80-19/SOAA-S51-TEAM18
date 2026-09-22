@@ -27,4 +27,6 @@ public interface EventService {
 	boolean releaseHeldSeats(int eventId, int seatCount);
 
 	boolean releaseBookedSeats(int eventId, int seatCount);
+	
+	List<EventResponse> findEventsByPriceLessThan(double price);
 }
