@@ -16,13 +16,11 @@ import com.klef.sdp.service.BookingService;
 
 import jakarta.validation.Valid;
 
-@RestController 
+@RestController
 @RequestMapping("/bookings")
 public class BookingController {
 
-    
-    
-    @Autowired 
+    @Autowired
     private BookingService bookingService;
 
     @GetMapping("/")
@@ -32,12 +30,12 @@ public class BookingController {
 
     @GetMapping("/displayBooking/{bookingId}")
     public ResponseEntity<BookingResponse> getBookingById(@PathVariable int bookingId) {
-        return ResponseEntity.ok(bookingService.getBookingById(bookingId));  
+        return ResponseEntity.ok(bookingService.getBookingById(bookingId));
     }
 
-    @GetMapping("/availability/{eventId}") 
+    @GetMapping("/availability/{eventId}")
     public ResponseEntity<AvailabilityResponse> checkAvailability(@Valid @PathVariable int eventId) {
-        return ResponseEntity.ok(bookingService.checkAvailability(eventId)); 
+        return ResponseEntity.ok(bookingService.checkAvailability(eventId));
     }
 
     @PostMapping("/hold")
@@ -46,9 +44,9 @@ public class BookingController {
     }
 
     @PostMapping("/confirm/{bookingId}")
-    public ResponseEntity<BookingResponse> confirmBooking (@PathVariable int bookingId) {
-        return ResponseEntity.ok(bookingService.confirmBooking(bookingId)); 
-    } 
+    public ResponseEntity<BookingResponse> confirmBooking(@PathVariable int bookingId) {
+        return ResponseEntity.ok(bookingService.confirmBooking(bookingId));
+    }
 
     @PostMapping("/cancel/{bookingId}")
     public ResponseEntity<BookingResponse> cancelBooking(@PathVariable int bookingId) {
