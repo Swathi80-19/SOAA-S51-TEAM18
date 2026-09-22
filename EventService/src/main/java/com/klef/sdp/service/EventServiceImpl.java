@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 
 import com.klef.sdp.dto.EventRequest;
 import com.klef.sdp.dto.EventResponse;
+import com.klef.sdp.dto.UserResponse;
 import com.klef.sdp.entity.Event;
 import com.klef.sdp.exception.EventNotFoundException;
 import com.klef.sdp.repository.EventRepository;
@@ -98,6 +99,7 @@ public class EventServiceImpl implements EventService{
 
 		return mapToResponse(event); 
 	}
+	
 
 	@Override
 	@Transactional 
@@ -140,5 +142,16 @@ public class EventServiceImpl implements EventService{
 
 		return updatedRows > 0;
 	}
+
+	@Override
+	public List<UserResponse> getUsersByEventId(int eventId) {
+		// TODO Auto-generated method stub
+		
+		
+		
+		return null;
+	}
+
+
 
 } 

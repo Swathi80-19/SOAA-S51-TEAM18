@@ -1,5 +1,7 @@
 package com.klef.sdp.controller;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -12,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.klef.sdp.dto.AvailabilityResponse;
 import com.klef.sdp.dto.BookingResponse;
 import com.klef.sdp.dto.HoldRequest;
+import com.klef.sdp.dto.UserResponse;
 import com.klef.sdp.service.BookingService;
 
 import jakarta.validation.Valid;
@@ -53,5 +56,10 @@ public class BookingController {
     @PostMapping("/cancel/{bookingId}")
     public ResponseEntity<BookingResponse> cancelBooking(@PathVariable int bookingId) {
         return ResponseEntity.ok(bookingService.cancelBooking(bookingId));
+    }
+    @GetMapping("/displayUsersByEventId/{eventId}")
+    public ResponseEntity<List<UserResponse>> displayUsersByEventId(@PathVariable int eventId){
+    	
+    	return ResponseEntity.ok(bookingService.displayUsersByEventId(eventId));
     }
 }
