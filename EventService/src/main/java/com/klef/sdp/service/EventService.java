@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.klef.sdp.dto.EventRequest;
 import com.klef.sdp.dto.EventResponse;
+import com.klef.sdp.dto.UserResponse;
 
 public interface EventService {
 	
@@ -17,6 +18,8 @@ public interface EventService {
 	
 	EventResponse displayEventById(int eventId);
 	
+	List<UserResponse> getUsersByEventId(int eventId);
+	
 	boolean holdSeats(int eventId, int seatCount); 
 
 	boolean confirmSeats(int eventId, int seatCount); 
@@ -24,4 +27,6 @@ public interface EventService {
 	boolean releaseHeldSeats(int eventId, int seatCount);
 
 	boolean releaseBookedSeats(int eventId, int seatCount);
+	
+	List<EventResponse> findEventsByPriceLessThan(double price);
 }

@@ -2,6 +2,7 @@ package com.klef.sdp.service;
 
 import java.util.List;
 
+import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -12,6 +13,7 @@ import com.klef.sdp.dto.HoldRequest;
 import com.klef.sdp.dto.LoginRequest;
 import com.klef.sdp.dto.LoginResponse;
 import com.klef.sdp.dto.RegisterRequest;
+import com.klef.sdp.entity.Role;
 import com.klef.sdp.entity.User;
 import com.klef.sdp.repository.UserRepository;
 import com.klef.sdp.security.JwtUtil;
@@ -20,8 +22,11 @@ import com.klef.sdp.security.JwtUtil;
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
+
     private final PasswordEncoder passwordEncoder;
+
     private final JwtUtil jwtUtil;
+
     private final BookingClient bookingClient;
 
     public UserServiceImpl(
@@ -41,23 +46,64 @@ public class UserServiceImpl implements UserService {
     @Override
     public User register(RegisterRequest request) {
 
-        if (userRepository.existsByEmail(request.getEmail())) {
-            throw new RuntimeException("Email already registered");
+        if (request.getEmail() == null ||
+                request.getEmail().trim().isEmpty()) {
+        throw new RuntimeException(
+                    "Email is required"
+            );
+        }
+
+        if (request.getPassword() == null ||
+                request.getPassword().trim().isEmpty()) {
+        throw new RuntimeException(
+                    "Password is required"
+            );
+        }
+
+        if (userRepository.existsByEmail(
+                request.getEmail().trim())) {
+            throw new RuntimeException(
+                    "Email already registered"
+            );
         }
 
         User user = new User();
 
-        user.setName(request.getName());
-        user.setEmail(request.getEmail());
-
-        user.setPassword(
-            passwordEncoder.encode(request.getPassword())
+        user.setName(
+                request.getName()
         );
 
-        user.setContact(request.getContact());
+        user.setEmail(
+                request.getEmail().trim()
+        );
 
-        // Role comes from registration request
-        user.setRole(request.getRole());
+        user.setPassword(
+                passwordEncoder.encode(
+                        request.getPassword()
+                )
+        );
+
+        user.setContact(
+                request.getContact()
+        );
+
+
+        if (request.getRole() == null) {
+
+            user.setRole(Role.USER);
+
+        } else if (request.getRole() == Role.ADMIN) {
+
+            throw new RuntimeException(
+                    "ADMIN registration is not allowed"
+            );
+
+        } else {
+
+            user.setRole(
+                    request.getRole()
+            );
+        }
 
         return userRepository.save(user);
     }
@@ -65,10 +111,13 @@ public class UserServiceImpl implements UserService {
         // LOGIN
     
     @Override
-    public LoginResponse login(LoginRequest request) {
+    public LoginResponse login(
+            LoginRequest request) {
 
         User user = userRepository
-                .findByEmail(request.getEmail())
+                .findByEmail(
+                        request.getEmail()
+                )
                 .orElseThrow(() ->
                         new RuntimeException(
                                 "Invalid email or password"
@@ -84,10 +133,11 @@ public class UserServiceImpl implements UserService {
             );
         }
 
-        String token = jwtUtil.generateToken(
-                user.getEmail(),
-                user.getRole()
-        );
+        String token =
+                jwtUtil.generateToken(
+                        user.getEmail(),
+                        user.getRole()
+                );
 
         return new LoginResponse(
                 token,
@@ -98,7 +148,8 @@ public class UserServiceImpl implements UserService {
         // GET USER BY EMAIL
     
     @Override
-    public User getUserByEmail(String email) {
+    public User getUserByEmail(
+            String email) {
 
         return userRepository
                 .findByEmail(email)
@@ -112,13 +163,15 @@ public class UserServiceImpl implements UserService {
         // GET USER BY ID
     
     @Override
-    public User getUserById(Integer id) {
+    public User getUserById(
+            Integer id) {
 
         return userRepository
                 .findById(id)
                 .orElseThrow(() ->
                         new RuntimeException(
-                                "User not found with ID: " + id
+                                "User not found with ID: "
+                                        + id
                         )
                 );
     }
@@ -131,35 +184,99 @@ public class UserServiceImpl implements UserService {
         return userRepository.findAll();
     }
 
-        // UPDATE USER
-
+    // UPDATE USER
+    
     @Override
     public User updateUserById(
             Integer id,
-            User updatedUser) {
+            User updatedUser,
+            Authentication authentication) {
 
         User existingUser =
                 userRepository.findById(id)
                 .orElseThrow(() ->
                         new RuntimeException(
-                                "User not found with ID: " + id
+                                "User not found with ID: "
+                                        + id
                         )
                 );
 
-        existingUser.setName(
-                updatedUser.getName()
-        );
+        String loggedInEmail =
+                authentication.getName();
 
-        existingUser.setEmail(
-                updatedUser.getEmail()
-        );
+        boolean isAdmin =
+                authentication.getAuthorities()
+                        .stream()
+                        .anyMatch(authority ->
+                                authority
+                                .getAuthority()
+                                .equals("ROLE_ADMIN")
+                        );
 
-        existingUser.setContact(
-                updatedUser.getContact()
-        );
+      
+
+        if (!isAdmin &&
+                !existingUser.getEmail()
+                        .equalsIgnoreCase(
+                                loggedInEmail)) {
+
+            throw new RuntimeException(
+                    "You are not authorized to update this user"
+            );
+        }
+
+        if (updatedUser.getName() != null &&
+                !updatedUser.getName()
+                        .trim()
+                        .isEmpty()) {
+
+            existingUser.setName(
+                    updatedUser.getName()
+            );
+        }
+
+      
+
+        if (updatedUser.getEmail() != null &&
+                !updatedUser.getEmail()
+                        .trim()
+                        .isEmpty()) {
+
+            String newEmail =
+                    updatedUser.getEmail()
+                            .trim();
+
+            if (!existingUser.getEmail()
+                    .equalsIgnoreCase(newEmail)) {
+
+                if (userRepository
+                        .existsByEmail(newEmail)) {
+
+                    throw new RuntimeException(
+                            "Email already registered"
+                    );
+                }
+
+                existingUser.setEmail(
+                        newEmail
+                );
+            }
+        }
+
+        if (updatedUser.getContact() != null &&
+                !updatedUser.getContact()
+                        .trim()
+                        .isEmpty()) {
+
+            existingUser.setContact(
+                    updatedUser.getContact()
+            );
+        }
 
         if (updatedUser.getPassword() != null &&
-                !updatedUser.getPassword().isEmpty()) {
+                !updatedUser.getPassword()
+                        .trim()
+                        .isEmpty()) {
 
             existingUser.setPassword(
                     passwordEncoder.encode(
@@ -168,56 +285,129 @@ public class UserServiceImpl implements UserService {
             );
         }
 
-        return userRepository.save(existingUser);
+        
+
+        if (isAdmin &&
+                updatedUser.getRole() != null) {
+
+            existingUser.setRole(
+                    updatedUser.getRole()
+            );
+        }
+
+        return userRepository.save(
+                existingUser
+        );
     }
 
         // DELETE USER
     
     @Override
-    public String deleteUserById(Integer id) {
+    public String deleteUserById(
+            Integer id,
+            Authentication authentication) {
 
         User user =
                 userRepository.findById(id)
                 .orElseThrow(() ->
                         new RuntimeException(
-                                "User not found with ID: " + id
+                                "User not found with ID: "
+                                        + id
                         )
                 );
+
+        String loggedInEmail =
+                authentication.getName();
+
+        boolean isAdmin =
+                authentication.getAuthorities()
+                        .stream()
+                        .anyMatch(authority ->
+                                authority
+                                .getAuthority()
+                                .equals("ROLE_ADMIN")
+                        );
+
+        
+        if (!isAdmin &&
+                !user.getEmail()
+                        .equalsIgnoreCase(
+                                loggedInEmail)) {
+
+            throw new RuntimeException(
+                    "You are not authorized to delete this user"
+            );
+        }
 
         userRepository.delete(user);
 
         return "User deleted successfully";
     }
 
-        // BOOKING SERVICE
+        // GET BOOKING
     
     @Override
-    public BookingResponse getBookingById(int bookingId) {
+    public BookingResponse getBookingById(
+            int bookingId,
+            String authorization) {
 
-        return bookingClient.getBookingById(bookingId);
+        return bookingClient.getBookingById(
+                bookingId,
+                authorization
+        );
     }
 
+        // CHECK AVAILABILITY
+    
     @Override
-    public AvailabilityResponse checkAvailability(int eventId) {
+    public AvailabilityResponse checkAvailability(
+            int eventId,
+            String authorization) {
 
-        return bookingClient.checkAvailability(eventId);
+        return bookingClient.checkAvailability(
+                eventId,
+                authorization
+        );
     }
 
+        // HOLD SEATS
+    
     @Override
-    public BookingResponse holdSeats(HoldRequest request) {
+    public BookingResponse holdSeats(
+            HoldRequest request,
+            String authorization) {
 
-        return bookingClient.holdSeats(request);
+        return bookingClient.holdSeats(
+                request,
+                authorization
+        );
     }
 
+        // CONFIRM BOOKING
+    
     @Override
-    public BookingResponse confirmBooking(int bookingId) {
+    public BookingResponse confirmBooking(
+            int bookingId,
+            String authorization) {
 
-        return bookingClient.confirmBooking(bookingId);
+        return bookingClient.confirmBooking(
+                bookingId,
+                authorization
+        );
     }
 
+        // CANCEL BOOKING
+    
     @Override
-    public BookingResponse cancelBooking(int bookingId) {
+    public BookingResponse cancelBooking(
+            int bookingId,
+            String authorization) {
 
-        return bookingClient.cancelBooking(bookingId);
+        return bookingClient.cancelBooking(
+                bookingId,
+                authorization
+        );
     }
+    
+   
 }

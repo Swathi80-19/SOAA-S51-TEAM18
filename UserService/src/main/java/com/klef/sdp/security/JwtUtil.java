@@ -28,8 +28,10 @@ public class JwtUtil {
         );
     }
 
-        // GENERATE TOKEN
-    
+    // =========================================================
+    // GENERATE TOKEN
+    // =========================================================
+
     public String generateToken(
             String email,
             Role role) {
@@ -59,8 +61,10 @@ public class JwtUtil {
                 .compact();
     }
 
-        // EXTRACT EMAIL
-    
+    // =========================================================
+    // EXTRACT EMAIL
+    // =========================================================
+
     public String extractEmail(
             String token) {
 
@@ -76,8 +80,10 @@ public class JwtUtil {
         return claims.getSubject();
     }
 
-        // EXTRACT ROLE
-    
+    // =========================================================
+    // EXTRACT ROLE
+    // =========================================================
+
     public String extractRole(
             String token) {
 
@@ -96,17 +102,28 @@ public class JwtUtil {
         );
     }
 
-        // VALIDATE TOKEN
-   
+    // =========================================================
+    // VALIDATE TOKEN
+    // =========================================================
 
     public boolean validateToken(
             String token) {
 
         try {
 
-            extractEmail(token);
+            Claims claims =
+                    Jwts.parser()
+                            .verifyWith(
+                                    getSigningKey()
+                            )
+                            .build()
+                            .parseSignedClaims(token)
+                            .getPayload();
 
-            return true;
+            return claims.getSubject() != null &&
+                    claims.getExpiration() != null &&
+                    claims.getExpiration()
+                            .after(new Date());
 
         } catch (Exception e) {
 

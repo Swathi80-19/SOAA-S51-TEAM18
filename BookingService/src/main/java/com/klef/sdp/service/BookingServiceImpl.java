@@ -1,6 +1,7 @@
 package com.klef.sdp.service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,6 +12,7 @@ import com.klef.sdp.dto.AvailabilityResponse;
 import com.klef.sdp.dto.BookingResponse;
 import com.klef.sdp.dto.EventResponse;
 import com.klef.sdp.dto.HoldRequest;
+import com.klef.sdp.dto.UserResponse;
 import com.klef.sdp.entity.Booking;
 import com.klef.sdp.entity.BookingStatus;
 import com.klef.sdp.entity.HoldStatus;
@@ -331,4 +333,17 @@ public class BookingServiceImpl implements BookingService {
         System.out.println("Event Service is unavailable! Fallback for releaseExpiredHolds executed.");
         System.out.println("================================");
     }
-}
+    @CircuitBreaker(
+    	    name = "BookingService",
+    	    fallbackMethod = "usersByEventFallback"
+    	)
+    @Override
+    public List<UserResponse> displayUsersByEventId(int eventId) {
+        return bookingrepo.findUsersByEventId(eventId);
+    }
+    public List<UserResponse> usersByEventFallback(int eventId, Throwable throwable) {
+        System.out.println("Unable to fetch users for event: " + eventId);
+
+        return new ArrayList<>();
+    }
+ }

@@ -2,6 +2,8 @@ package com.klef.sdp.service;
 
 import java.util.List;
 
+import org.springframework.security.core.Authentication;
+
 import com.klef.sdp.dto.AvailabilityResponse;
 import com.klef.sdp.dto.BookingResponse;
 import com.klef.sdp.dto.HoldRequest;
@@ -12,9 +14,17 @@ import com.klef.sdp.entity.User;
 
 public interface UserService {
 
+    // =========================================================
+    // AUTHENTICATION
+    // =========================================================
+
     User register(RegisterRequest request);
 
     LoginResponse login(LoginRequest request);
+
+    // =========================================================
+    // USER
+    // =========================================================
 
     User getUserByEmail(String email);
 
@@ -22,18 +32,45 @@ public interface UserService {
 
     List<User> getAllUsers();
 
-    User updateUserById(Integer id, User user);
+    User updateUserById(
+            Integer id,
+            User user,
+            Authentication authentication
+    );
 
-    String deleteUserById(Integer id);
+    String deleteUserById(
+            Integer id,
+            Authentication authentication
+    );
 
-    // Booking Service methods
-    BookingResponse getBookingById(int bookingId);
+    // =========================================================
+    // BOOKING
+    // =========================================================
 
-    AvailabilityResponse checkAvailability(int eventId);
+    BookingResponse getBookingById(
+            int bookingId,
+            String authorization
+    );
 
-    BookingResponse holdSeats(HoldRequest request);
+    AvailabilityResponse checkAvailability(
+            int eventId,
+            String authorization
+    );
 
-    BookingResponse confirmBooking(int bookingId);
+    BookingResponse holdSeats(
+            HoldRequest request,
+            String authorization
+    );
 
-    BookingResponse cancelBooking(int bookingId);
+    BookingResponse confirmBooking(
+            int bookingId,
+            String authorization
+    );
+
+    BookingResponse cancelBooking(
+            int bookingId,
+            String authorization
+    );
+    
+    
 }
