@@ -15,8 +15,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 @Component
-public class JwtFilter
-        extends OncePerRequestFilter {
+public class JwtFilter extends OncePerRequestFilter {
 
     private final JwtUtil jwtUtil;
 
@@ -35,8 +34,7 @@ public class JwtFilter
                 request.getHeader("Authorization");
 
         if (authorizationHeader != null &&
-                authorizationHeader.startsWith(
-                        "Bearer ")) {
+                authorizationHeader.startsWith("Bearer ")) {
 
             String token =
                     authorizationHeader.substring(7);
@@ -51,26 +49,33 @@ public class JwtFilter
                     String role =
                             jwtUtil.extractRole(token);
 
-                    UsernamePasswordAuthenticationToken
-                            authentication =
-                            new UsernamePasswordAuthenticationToken(
-                                    email,
-                                    null,
-                                    Collections.singletonList(
-                                            new SimpleGrantedAuthority(
-                                                    "ROLE_" + role
-                                            )
-                                    )
-                            );
+                    if (role != null &&
+                            !role.trim().isEmpty()) {
 
-                    SecurityContextHolder
-                            .getContext()
-                            .setAuthentication(
-                                    authentication
-                            );
+                        UsernamePasswordAuthenticationToken
+                                authentication =
+                                new UsernamePasswordAuthenticationToken(
+                                        email,
+                                        null,
+                                        Collections.singletonList(
+                                                new SimpleGrantedAuthority(
+                                                        "ROLE_" + role
+                                                )
+                                        )
+                                );
+
+                        SecurityContextHolder
+                                .getContext()
+                                .setAuthentication(
+                                        authentication
+                                );
+                    }
                 }
 
             } catch (Exception e) {
+
+                SecurityContextHolder
+                        .clearContext();
 
                 response.setStatus(
                         HttpServletResponse.SC_UNAUTHORIZED

@@ -55,16 +55,18 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth ->
                     auth
 
-                               .requestMatchers(
+                        .requestMatchers(
                                 "/",
                                 "/swagger-ui.html",
                                 "/swagger-ui/**",
                                 "/v3/api-docs/**",
                                 "/users/register",
                                 "/users/login"
-                        ).permitAll()
+                        )
+                        .permitAll()
 
-                        .anyRequest().authenticated()
+                        .anyRequest()
+                        .authenticated()
             )
 
             .addFilterBefore(

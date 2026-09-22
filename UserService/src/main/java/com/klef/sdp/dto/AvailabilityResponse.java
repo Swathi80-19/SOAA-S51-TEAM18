@@ -15,13 +15,22 @@ import lombok.NoArgsConstructor;
 public class AvailabilityResponse {
 
     private int eventId;
+
     private String eventName;
+
     private int totalSeats;
+
     private int availableSeats;
+
     private LocalDate eventDate;
+
     private LocalTime eventTime;
+
     private double price;
+
     private String description;
+
     private int seatsHeld;
+
     private int seatsBooked;
 }
