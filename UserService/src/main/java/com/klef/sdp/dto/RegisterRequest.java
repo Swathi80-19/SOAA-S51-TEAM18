@@ -1,11 +1,14 @@
 package com.klef.sdp.dto;
 
+import com.klef.sdp.entity.Role;
+
 public class RegisterRequest {
 
     private String name;
     private String email;
     private String password;
     private String contact;
+    private Role role;
 
     public RegisterRequest() {
     }
@@ -53,4 +56,12 @@ public class RegisterRequest {
     public void setContact(String contact) {
         this.contact = contact;
     }
+    public Role getRole() {
+        return role;
+    }
+
+    public void setRole(Role role) {
+        this.role = role;
+    }
+    
 }
