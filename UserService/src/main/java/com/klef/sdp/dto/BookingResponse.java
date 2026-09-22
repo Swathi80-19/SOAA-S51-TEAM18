@@ -1,9 +1,24 @@
 package com.klef.sdp.dto;
 
-public class BookingResponse {
+import java.time.LocalDateTime;
 
+import com.klef.sdp.entity.BookingStatus;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder 
+public class BookingResponse {
     private int bookingId;
     private int eventId;
-    private String status;
-
+    private int userId;
+    private int seatsBooked;
+    private BookingStatus bookingStatus;
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
 }
