@@ -1,7 +1,8 @@
 package com.klef.sdp.entity;
 
 public enum BookingStatus {
-    HELD,
+	HELD,
     CONFIRMED,
-    CANCELLED
+    CANCELLED,
+    EXPIRED
 }
