@@ -2,7 +2,6 @@ package com.klef.sdp.controller;
 
 import java.util.List;
 
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 
 import org.springframework.http.ResponseEntity;
@@ -16,20 +15,14 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.RequestHeader;
 
 import com.klef.sdp.client.EventClient;
-import com.klef.sdp.dto.AvailabilityResponse;
-import com.klef.sdp.dto.BookingResponse;
-import com.klef.sdp.dto.HoldRequest;
 import com.klef.sdp.dto.LoginRequest;
 import com.klef.sdp.dto.LoginResponse;
 import com.klef.sdp.dto.RegisterRequest;
-import com.klef.sdp.entity.Event;
 import com.klef.sdp.entity.User;
 import com.klef.sdp.service.UserService;
 
-import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 
 @RestController
@@ -38,14 +31,11 @@ public class UserController {
 
     private final UserService userService;
 
-    private final EventClient eventClient;
-
     public UserController(
             UserService userService,
             EventClient eventClient) {
 
         this.userService = userService;
-        this.eventClient = eventClient;
     }
 
     // =========================================================
@@ -172,182 +162,5 @@ public class UserController {
                 )
         );
     }
-
-    // =========================================================
-    // VIEW EVENTS
-    // USER / ORGANIZER / ADMIN
-    // =========================================================
-
-   
-    @SecurityRequirement(name = "bearerAuth")
-    @PreAuthorize(
-            "hasAnyRole('USER','ORGANIZER','ADMIN')"
-    )
-    @GetMapping("/displayEvents")
-    public ResponseEntity<List<Event>> displayEvents(
-            HttpServletRequest request) {
-
-        String authorization =
-                request.getHeader("Authorization");
-
-        return ResponseEntity.ok(
-                eventClient.displayEvents(
-                        authorization
-                )
-        );
-    }
-
-    // =========================================================
-    // VIEW EVENT BY ID
-    // =========================================================
-
-   
-    @SecurityRequirement(name = "bearerAuth")
-    @PreAuthorize(
-            "hasAnyRole('USER','ORGANIZER','ADMIN')"
-    )
-    @GetMapping("/displayEvent/{id}")
-    public ResponseEntity<Event> displayEventById(
-            @PathVariable Integer id,
-            HttpServletRequest request) {
-
-        String authorization =
-                request.getHeader("Authorization");
-
-        return ResponseEntity.ok(
-                eventClient.displayEventById(
-                        id,
-                        authorization
-                )
-        );
-    }
-
-    // =========================================================
-    // DISPLAY BOOKING
-    // =========================================================
-
-  
-    @SecurityRequirement(name = "bearerAuth")
-    @PreAuthorize(
-            "hasAnyRole('USER','ORGANIZER','ADMIN')"
-    )
-    @GetMapping("/displayBooking/{bookingId}")
-    public ResponseEntity<BookingResponse> getBookingById(
-            @PathVariable int bookingId,
-            HttpServletRequest request) {
-
-        String authorization =
-                request.getHeader("Authorization");
-
-        return ResponseEntity.ok(
-                userService.getBookingById(
-                        bookingId,
-                        authorization
-                )
-        );
-    }
-
-    // =========================================================
-    // CHECK AVAILABILITY
-    // =========================================================
-
-    @SecurityRequirement(name = "bearerAuth")
-    @PreAuthorize(
-            "hasAnyRole('USER','ORGANIZER','ADMIN')"
-    )
-    @GetMapping("/availability/{eventId}")
-    public ResponseEntity<AvailabilityResponse>
-    checkAvailability(
-            @PathVariable int eventId,
-            HttpServletRequest request) {
-
-        String authorization =
-                request.getHeader("Authorization");
-
-        return ResponseEntity.ok(
-                userService.checkAvailability(
-                        eventId,
-                        authorization
-                )
-        );
-    }
-
-    // =========================================================
-    // HOLD SEATS
-    // USER / ADMIN
-    // =========================================================
-
-    @SecurityRequirement(name = "bearerAuth")
-    @PreAuthorize(
-            "hasAnyRole('USER','ADMIN')"
-    )
-    @PostMapping("/hold")
-    public ResponseEntity<BookingResponse> holdSeats(
-            @Valid @RequestBody HoldRequest request,
-            HttpServletRequest httpRequest) {
-
-        String authorization =
-                httpRequest.getHeader("Authorization");
-
-        return ResponseEntity.ok(
-                userService.holdSeats(
-                        request,
-                        authorization
-                )
-        );
-    }
-
-    // =========================================================
-    // CONFIRM BOOKING
-    // USER / ADMIN
-    // =========================================================
-
-    @SecurityRequirement(name = "bearerAuth")
-    @PreAuthorize(
-            "hasAnyRole('USER','ADMIN')"
-    )
-    @PostMapping("/confirm/{bookingId}")
-    public ResponseEntity<BookingResponse>
-    confirmBooking(
-            @PathVariable int bookingId,
-            HttpServletRequest request) {
-
-        String authorization =
-                request.getHeader("Authorization");
-
-        return ResponseEntity.ok(
-                userService.confirmBooking(
-                        bookingId,
-                        authorization
-                )
-        );
-    }
-
-    // =========================================================
-    // CANCEL BOOKING
-    // USER / ADMIN
-    // =========================================================
-
-    @SecurityRequirement(name = "bearerAuth")
-    @PreAuthorize(
-            "hasAnyRole('USER','ADMIN')"
-    )
-    @PostMapping("/cancel/{bookingId}")
-    public ResponseEntity<BookingResponse>
-    cancelBooking(
-            @PathVariable int bookingId,
-            HttpServletRequest request) {
-
-        String authorization =
-                request.getHeader("Authorization");
-
-        return ResponseEntity.ok(
-                userService.cancelBooking(
-                        bookingId,
-                        authorization
-                )
-        );
-    }
-    
    
 }
