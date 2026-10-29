@@ -6,6 +6,10 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+import feign.FeignException;
+import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 
 import com.klef.sdp.client.EventClient;
 import com.klef.sdp.dto.AvailabilityResponse;
@@ -130,6 +134,10 @@ public class BookingServiceImpl implements BookingService {
             .orElseThrow(() ->
                 new RuntimeException("Active seat hold not found"));
         
+        if (!seatHold.getExpiresAt().isAfter(LocalDateTime.now())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "This seat hold has expired. Please book again.");
+        }
+
         seatHold.setHoldStatus(HoldStatus.CONVERTED);
         seatholdrepo.save(seatHold);
 
@@ -293,15 +301,39 @@ public class BookingServiceImpl implements BookingService {
         }
     }
 
+    @Override
+    public List<BookingResponse> getBookingsByUser(int userId) {
+        return bookingrepo.findByUserIdOrderByCreatedAtDesc(userId).stream()
+            .map(booking -> BookingResponse.builder()
+                .bookingId(booking.getBookingId()).eventId(booking.getEventId())
+                .userId(booking.getUserId()).seatsBooked(booking.getSeatsBooked())
+                .bookingStatus(booking.getBookingStatus()).createdAt(booking.getCreatedAt())
+                .updatedAt(booking.getUpdatedAt()).build())
+            .toList();
+    }
+
+    private RuntimeException eventFailure(Throwable throwable) {
+        if (throwable instanceof FeignException exception) {
+            if (exception.status() == 404) {
+                return new ResponseStatusException(HttpStatus.NOT_FOUND, "Event not found.");
+            }
+            return new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
+                "EventService is unavailable. Please try again shortly.", exception);
+        }
+        if (throwable instanceof CallNotPermittedException) {
+            return new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
+                "EventService is recovering. Please try again shortly.", throwable);
+        }
+        if (throwable instanceof RuntimeException exception) return exception;
+        return new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "EventService is unavailable.", throwable);
+    }
+
     // Fallback for checkAvailability
     public AvailabilityResponse eventServiceFallback(int eventId, Throwable throwable) {
         System.out.println("================================");
         System.out.println("Event Service is unavailable! Fallback for checkAvailability executed.");
         System.out.println("================================");
-        return AvailabilityResponse.builder()
-                .eventId(eventId)
-                .description("Event Service is currently unavailable. Please try again later.")
-                .build();
+        throw eventFailure(throwable);
     }
 
     // Fallback for holdSeats
@@ -309,11 +341,7 @@ public class BookingServiceImpl implements BookingService {
         System.out.println("================================");
         System.out.println("Event Service is unavailable! Fallback for holdSeats executed.");
         System.out.println("================================");
-        return BookingResponse.builder()
-                .eventId(request.getEventId())
-                .userId(request.getUserId())
-                .bookingStatus(BookingStatus.CANCELLED)
-                .build();
+        throw eventFailure(throwable);
     }
 
     // Fallback for confirmBooking and cancelBooking
@@ -321,10 +349,7 @@ public class BookingServiceImpl implements BookingService {
         System.out.println("================================");
         System.out.println("Event Service is unavailable! Fallback for confirm/cancel booking executed.");
         System.out.println("================================");
-        return BookingResponse.builder()
-                .bookingId(bookingId)
-                .bookingStatus(BookingStatus.CANCELLED)
-                .build();
+        throw eventFailure(throwable);
     }
 
     // Fallback for releaseExpiredHolds

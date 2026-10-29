@@ -18,6 +18,8 @@ public interface BookingService {
     BookingResponse cancelBooking(int bookingId);
 
     BookingResponse getBookingById(int bookingId);
+
+    List<BookingResponse> getBookingsByUser(int userId);
     
     List<UserResponse> displayUsersByEventId(int eventId);
 

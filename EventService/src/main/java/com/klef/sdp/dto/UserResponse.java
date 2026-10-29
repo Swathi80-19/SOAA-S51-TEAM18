@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class UserResponse {
 	
-	private String token;
-    private String message;
+	private int userId;
+    private String bookingStatus;
 
 }

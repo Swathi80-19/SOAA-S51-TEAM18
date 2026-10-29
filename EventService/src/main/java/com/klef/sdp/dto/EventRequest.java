@@ -21,7 +21,7 @@ public class EventRequest {
 	@NotNull(message="Total Seats is required")
 	private int totalSeats;
 	
-	private int availableSeats;
+	private Integer availableSeats;
 	
 	private LocalDate eventDate;
 	

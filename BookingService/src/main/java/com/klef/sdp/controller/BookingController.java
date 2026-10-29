@@ -35,10 +35,14 @@ public class BookingController {
     public ResponseEntity<BookingResponse> getBookingById(@PathVariable int bookingId) {
         return ResponseEntity.ok(bookingService.getBookingById(bookingId));
     }
-
     @GetMapping("/availability/{eventId}")
     public ResponseEntity<AvailabilityResponse> checkAvailability(@Valid @PathVariable int eventId) {
         return ResponseEntity.ok(bookingService.checkAvailability(eventId));
+    }
+
+    @GetMapping("/user/{userId}")
+    public ResponseEntity<List<BookingResponse>> getBookingsByUser(@PathVariable int userId) {
+        return ResponseEntity.ok(bookingService.getBookingsByUser(userId));
     }
 
     @PostMapping("/hold")

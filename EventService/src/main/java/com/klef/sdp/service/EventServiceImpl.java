@@ -67,8 +67,12 @@ public class EventServiceImpl implements EventService{
 								new EventNotFoundException("Event not found"+eventId));
 
 		        event.setEventName(e.getEventName());
+		        int committedSeats = event.getHeldSeats() + event.getBookedSeats();
+		        if (e.getTotalSeats() < committedSeats) {
+		            throw new IllegalArgumentException("Capacity cannot be less than held and booked seats.");
+		        }
 		        event.setTotalSeats(e.getTotalSeats());
-		        event.setAvailableSeats(e.getAvailableSeats());
+		        event.setAvailableSeats(e.getTotalSeats() - committedSeats);
 		        event.setEventDate(e.getEventDate());
 		        event.setEventTime(e.getEventTime());
 		        event.setDescription(e.getDescription());
