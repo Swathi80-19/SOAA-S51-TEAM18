@@ -12,8 +12,6 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import com.klef.sdp.dto.AvailabilityResponse;
 import com.klef.sdp.dto.BookingResponse;
 import com.klef.sdp.dto.HoldRequest;
-import com.klef.sdp.dto.UserResponse;
-import com.klef.sdp.entity.User;
 
 @FeignClient(name = "BookingService")
 public interface BookingClient {
@@ -50,10 +48,5 @@ public interface BookingClient {
     @GetMapping("/bookings/myBookings")
     List<BookingResponse> getMyBookings(
             @RequestHeader("Authorization") String authorization
-    );
-    
-    @GetMapping("/bookings/displayUsersByEventId/{eventId}")
-    List<UserResponse> displayUsersByEventId(
-            @PathVariable("eventId") Integer eventId
     );
 }
