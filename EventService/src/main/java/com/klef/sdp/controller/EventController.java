@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.klef.sdp.dto.EventRequest;
 import com.klef.sdp.dto.EventResponse;
+import com.klef.sdp.dto.UserResponse;
 
 @RestController
 @RequestMapping("/events")
@@ -87,5 +88,16 @@ public class EventController {
 
 		return ResponseEntity.ok(service.releaseBookedSeats(eventId, seatCount));
 	}
+	
+	@GetMapping("/users/{eventId}")
+	public ResponseEntity<List<UserResponse>> displayUsersByEventId(@PathVariable int eventId) {
+	    return ResponseEntity.ok(service.getUsersByEventId(eventId));
+	}
+	
+	@GetMapping("/events/price/{price}")
+	public ResponseEntity<List<EventResponse>> findEventsByPriceLessThan(
+	        @PathVariable double price) {
 
+	    return ResponseEntity.ok(service.findEventsByPriceLessThan(price));
+	}
 }
