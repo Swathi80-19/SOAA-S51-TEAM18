@@ -1,4 +1,8 @@
 HELP.md
+**/database-local.properties
+.runtime/
+.env
+.env.local
 
 target/
 .mvn/wrapper/maven-wrapper.jar
