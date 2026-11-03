@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 
 import com.klef.sdp.dto.EventResponse;
 
-@FeignClient(name = "EventService", url = "http://localhost:8082/events")
+@FeignClient(name = "EventService", url = "${event.service.url:http://localhost:8082}/events")
 public interface EventClient {
 
     @GetMapping("/displayEventById/{eventId}")

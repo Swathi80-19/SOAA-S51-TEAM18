@@ -13,7 +13,7 @@ import com.klef.sdp.dto.AvailabilityResponse;
 import com.klef.sdp.dto.BookingResponse;
 import com.klef.sdp.dto.HoldRequest;
 
-@FeignClient(name = "BookingService")
+@FeignClient(name = "BookingService", url = "${booking.service.url}")
 public interface BookingClient {
 
     @GetMapping("/bookings/displayBooking/{bookingId}")
@@ -45,8 +45,9 @@ public interface BookingClient {
             @PathVariable("bookingId") int bookingId,
             @RequestHeader("Authorization") String authorization
     );
-    @GetMapping("/bookings/myBookings")
+    @GetMapping("/bookings/user/{userId}")
     List<BookingResponse> getMyBookings(
+            @PathVariable("userId") int userId,
             @RequestHeader("Authorization") String authorization
     );
 }

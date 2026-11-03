@@ -1,0 +1,13 @@
+{
+  "name": "stagefront-workspace",
+  "private": true,
+  "scripts": {
+    "start": "node scripts/start.mjs",
+    "setup": "npm --prefix Frontend ci",
+    "dev": "npm --prefix Frontend run dev",
+    "build": "mvn -B -ntp -DskipTests package && npm --prefix Frontend run build",
+    "test": "mvn -B -ntp verify",
+    "test:integration": "npm --prefix Frontend run test:integration",
+    "verify": "mvn -B -ntp verify && npm --prefix Frontend run lint && npm --prefix Frontend run build && npm --prefix Frontend run test:integration"
+  }
+}

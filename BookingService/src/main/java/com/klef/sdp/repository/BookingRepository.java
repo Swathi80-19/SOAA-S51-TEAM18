@@ -12,6 +12,7 @@ import com.klef.sdp.dto.UserResponse;
 import com.klef.sdp.entity.Booking;
 
 public interface BookingRepository extends JpaRepository<Booking, Integer> {
+	List<Booking> findByUserIdOrderByCreatedAtDesc(int userId);
 	
 
 

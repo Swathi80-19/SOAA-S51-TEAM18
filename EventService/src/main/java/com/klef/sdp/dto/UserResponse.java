@@ -5,11 +5,10 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Data
-@AllArgsConstructor
 @NoArgsConstructor
+@AllArgsConstructor
 public class UserResponse {
-	
-	private String token;
-    private String message;
 
+    private int userId;
+    private String bookingStatus;
 }

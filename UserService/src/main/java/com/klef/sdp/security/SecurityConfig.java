@@ -34,6 +34,10 @@ public class SecurityConfig {
 
         http
 
+            .exceptionHandling(exceptions -> exceptions.authenticationEntryPoint(
+                (request, response, exception) -> response.setStatus(401)
+            ))
+
             .csrf(csrf ->
                     csrf.disable()
             )
