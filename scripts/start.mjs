@@ -16,7 +16,14 @@ const services = [
   { name: 'Frontend', port: 5173, path: '/' },
 ];
 const children = [];
+const reuseExisting = process.argv.includes('--reuse-existing');
+const existing = new Set();
 let stopping = false;
+
+async function isReady(service) {
+  const response = await fetch(`http://127.0.0.1:${service.port}${service.path}`, { signal: AbortSignal.timeout(3000) });
+  return response.ok || (service.name === 'UserService' && response.status === 401);
+}
 
 function portIsOpen(port) {
   return new Promise((resolve) => {
@@ -75,8 +82,7 @@ async function launch(service) {
   while (!stopping && Date.now() < deadline) {
     if (launchError) throw launchError;
     try {
-      const response = await fetch(`http://127.0.0.1:${service.port}${service.path}`, { signal: AbortSignal.timeout(3000) });
-      if (response.ok || (service.name === 'UserService' && response.status === 401)) {
+      if (await isReady(service)) {
         console.log(`${service.name} ready on ${service.port}`);
         return;
       }
@@ -89,12 +95,20 @@ async function launch(service) {
 try {
   if (!existsSync(join(root, 'Frontend', 'node_modules'))) throw new Error('Run npm run setup first.');
   for (const service of services) {
-    if (await portIsOpen(service.port)) throw new Error(`Port ${service.port} is already in use. Stop that instance before running npm start.`);
+    if (await portIsOpen(service.port)) {
+      if (!reuseExisting) throw new Error(`Port ${service.port} is already in use. Stop that instance or use npm start -- --reuse-existing.`);
+      if (!await isReady(service)) throw new Error(`${service.name} on ${service.port} is not healthy; its existing process was left untouched.`);
+      existing.add(service.name);
+    }
   }
   mkdirSync(logDirectory, { recursive: true });
   console.log('Starting StageFront. Service logs: .runtime/logs');
   for (const service of services) {
     if (stopping) break;
+    if (existing.has(service.name)) {
+      console.log(`${service.name} ready on ${service.port} (existing instance; managed externally)`);
+      continue;
+    }
     await launch(service);
   }
   if (!stopping) console.log('StageFront is ready: http://127.0.0.1:5173 — press Ctrl+C to stop this stack.');

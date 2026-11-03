@@ -20,6 +20,8 @@ npm start
 
 `npm start` starts each service, waits for HTTP readiness, then starts the frontend. Open **http://127.0.0.1:5173**. Keep that terminal running; Ctrl+C stops the processes started by this launcher. Existing processes using the required ports are not stopped. Logs are written to the Git-ignored `.runtime/logs` directory.
 
+If some services are already running from your IDE, use `npm start -- --reuse-existing`. Healthy existing instances are reused and only missing services are started. Ctrl+C stops only the instances started by the launcher, leaving your IDE processes untouched.
+
 | Component | Port | Responsibility |
 |---|---:|---|
 | Frontend | 5173 | React customer application |
