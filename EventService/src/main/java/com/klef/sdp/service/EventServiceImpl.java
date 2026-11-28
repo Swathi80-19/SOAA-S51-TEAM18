@@ -18,6 +18,15 @@ import jakarta.transaction.Transactional;
 
 @Service
 public class EventServiceImpl implements EventService{
+
+	@Override
+	public List<EventResponse> findEventsByTime(java.time.LocalTime startTime, java.time.LocalTime endTime) {
+		if (startTime == null || endTime == null || startTime.isAfter(endTime)) {
+			throw new IllegalArgumentException("Provide a time range with startTime before or equal to endTime");
+		}
+		return repo.findByEventTimeBetween(startTime, endTime).stream()
+				.map(this::mapToResponse).toList();
+	}
 	
 	@Autowired
 	private EventRepository repo;

@@ -24,6 +24,13 @@ import com.klef.sdp.dto.UserResponse;
 @RequestMapping("/events")
 public class EventController {
 
+	@GetMapping("/search/time")
+	public ResponseEntity<List<EventResponse>> findEventsByTime(
+			@RequestParam @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.TIME) java.time.LocalTime startTime,
+			@RequestParam @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.TIME) java.time.LocalTime endTime) {
+		return ResponseEntity.ok(service.findEventsByTime(startTime, endTime));
+	}
+
 	@GetMapping("/search/category/{category}")
 	public ResponseEntity<List<EventResponse>> findEventsByCategory(@PathVariable String category) {
 		return ResponseEntity.ok(service.findEventsByCategory(category));

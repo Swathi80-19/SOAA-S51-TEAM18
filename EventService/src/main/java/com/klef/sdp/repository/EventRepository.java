@@ -15,6 +15,8 @@ import org.springframework.data.repository.query.Param;
 
 @Repository
 public interface EventRepository extends JpaRepository<Event, Integer>{
+
+	List<Event> findByEventTimeBetween(java.time.LocalTime startTime, java.time.LocalTime endTime);
 	
 	Optional<Event> findByEventId(int eventId);
 	

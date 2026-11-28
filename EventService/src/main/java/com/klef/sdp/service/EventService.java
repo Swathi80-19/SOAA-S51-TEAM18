@@ -7,6 +7,8 @@ import com.klef.sdp.dto.EventResponse;
 import com.klef.sdp.dto.UserResponse;
 
 public interface EventService {
+
+	List<EventResponse> findEventsByTime(java.time.LocalTime startTime, java.time.LocalTime endTime);
 	
 	EventResponse addEvent(EventRequest e);
 	
