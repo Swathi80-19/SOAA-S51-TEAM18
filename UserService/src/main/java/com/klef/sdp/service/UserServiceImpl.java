@@ -7,9 +7,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.klef.sdp.client.BookingClient;
-import com.klef.sdp.dto.AvailabilityResponse;
-import com.klef.sdp.dto.BookingResponse;
-import com.klef.sdp.dto.HoldRequest;
 import com.klef.sdp.dto.LoginRequest;
 import com.klef.sdp.dto.LoginResponse;
 import com.klef.sdp.dto.RegisterRequest;
@@ -27,8 +24,6 @@ public class UserServiceImpl implements UserService {
 
     private final JwtUtil jwtUtil;
 
-    private final BookingClient bookingClient;
-
     public UserServiceImpl(
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
@@ -38,7 +33,6 @@ public class UserServiceImpl implements UserService {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtUtil = jwtUtil;
-        this.bookingClient = bookingClient;
     }
 
         // REGISTER
@@ -343,71 +337,5 @@ public class UserServiceImpl implements UserService {
 
         return "User deleted successfully";
     }
-
-        // GET BOOKING
-    
-    @Override
-    public BookingResponse getBookingById(
-            int bookingId,
-            String authorization) {
-
-        return bookingClient.getBookingById(
-                bookingId,
-                authorization
-        );
-    }
-
-        // CHECK AVAILABILITY
-    
-    @Override
-    public AvailabilityResponse checkAvailability(
-            int eventId,
-            String authorization) {
-
-        return bookingClient.checkAvailability(
-                eventId,
-                authorization
-        );
-    }
-
-        // HOLD SEATS
-    
-    @Override
-    public BookingResponse holdSeats(
-            HoldRequest request,
-            String authorization) {
-
-        return bookingClient.holdSeats(
-                request,
-                authorization
-        );
-    }
-
-        // CONFIRM BOOKING
-    
-    @Override
-    public BookingResponse confirmBooking(
-            int bookingId,
-            String authorization) {
-
-        return bookingClient.confirmBooking(
-                bookingId,
-                authorization
-        );
-    }
-
-        // CANCEL BOOKING
-    
-    @Override
-    public BookingResponse cancelBooking(
-            int bookingId,
-            String authorization) {
-
-        return bookingClient.cancelBooking(
-                bookingId,
-                authorization
-        );
-    }
-    
    
 }

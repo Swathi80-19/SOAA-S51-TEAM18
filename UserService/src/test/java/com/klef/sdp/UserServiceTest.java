@@ -1,20 +1,25 @@
 
 package com.klef.sdp;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.*;
-
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -22,8 +27,11 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import com.klef.sdp.client.BookingClient;
-import com.klef.sdp.dto.*;
-import com.klef.sdp.entity.*;
+import com.klef.sdp.dto.LoginRequest;
+import com.klef.sdp.dto.LoginResponse;
+import com.klef.sdp.dto.RegisterRequest;
+import com.klef.sdp.entity.Role;
+import com.klef.sdp.entity.User;
 import com.klef.sdp.repository.UserRepository;
 import com.klef.sdp.security.JwtUtil;
 import com.klef.sdp.service.UserServiceImpl;
@@ -869,180 +877,5 @@ class UserServiceTest {
         );
 
         verify(userRepository, never()).delete(any());
-    }
-
-    // =====================================================
-    // BOOKING OPERATIONS
-    // =====================================================
-
-    @Test
-    void testGetBookingByIdSuccess() {
-
-        BookingResponse response = BookingResponse.builder()
-                .bookingId(10)
-                .eventId(5)
-                .userId(1)
-                .seatsBooked(2)
-                .build();
-
-        when(bookingClient.getBookingById(10, "Bearer token"))
-                .thenReturn(response);
-
-        BookingResponse result =
-                userService.getBookingById(10, "Bearer token");
-
-        assertNotNull(result);
-        assertEquals(10, result.getBookingId());
-
-        verify(bookingClient).getBookingById(10, "Bearer token");
-    }
-
-    @Test
-    void testGetBookingByIdException() {
-
-        when(bookingClient.getBookingById(anyInt(), anyString()))
-                .thenThrow(new RuntimeException("Booking service error"));
-
-        assertThrows(
-                RuntimeException.class,
-                () -> userService.getBookingById(10, "Bearer token")
-        );
-    }
-
-    @Test
-    void testCheckAvailabilitySuccess() {
-
-        AvailabilityResponse response = AvailabilityResponse.builder()
-                .eventId(5)
-                .eventName("Music Concert")
-                .totalSeats(100)
-                .availableSeats(80)
-                .build();
-
-        when(bookingClient.checkAvailability(5, "Bearer token"))
-                .thenReturn(response);
-
-        AvailabilityResponse result =
-                userService.checkAvailability(5, "Bearer token");
-
-        assertNotNull(result);
-        assertEquals(5, result.getEventId());
-        assertEquals(80, result.getAvailableSeats());
-
-        verify(bookingClient).checkAvailability(5, "Bearer token");
-    }
-
-    @Test
-    void testCheckAvailabilityException() {
-
-        when(bookingClient.checkAvailability(anyInt(), anyString()))
-                .thenThrow(new RuntimeException("Availability error"));
-
-        assertThrows(
-                RuntimeException.class,
-                () -> userService.checkAvailability(5, "Bearer token")
-        );
-    }
-
-    @Test
-    void testHoldSeatsSuccess() {
-
-        HoldRequest request = new HoldRequest(5, 1, 2);
-
-        BookingResponse response = BookingResponse.builder()
-                .bookingId(20)
-                .eventId(5)
-                .userId(1)
-                .seatsBooked(2)
-                .build();
-
-        when(bookingClient.holdSeats(request, "Bearer token"))
-                .thenReturn(response);
-
-        BookingResponse result =
-                userService.holdSeats(request, "Bearer token");
-
-        assertNotNull(result);
-        assertEquals(20, result.getBookingId());
-
-        verify(bookingClient).holdSeats(request, "Bearer token");
-    }
-
-    @Test
-    void testHoldSeatsException() {
-
-        HoldRequest request = new HoldRequest(5, 1, 2);
-
-        when(bookingClient.holdSeats(any(), anyString()))
-                .thenThrow(new RuntimeException("Hold seats error"));
-
-        assertThrows(
-                RuntimeException.class,
-                () -> userService.holdSeats(request, "Bearer token")
-        );
-    }
-
-    @Test
-    void testConfirmBookingSuccess() {
-
-        BookingResponse response = BookingResponse.builder()
-                .bookingId(10)
-                .bookingStatus(BookingStatus.CONFIRMED)
-                .build();
-
-        when(bookingClient.confirmBooking(10, "Bearer token"))
-                .thenReturn(response);
-
-        BookingResponse result =
-                userService.confirmBooking(10, "Bearer token");
-
-        assertNotNull(result);
-        assertEquals(BookingStatus.CONFIRMED, result.getBookingStatus());
-
-        verify(bookingClient).confirmBooking(10, "Bearer token");
-    }
-
-    @Test
-    void testConfirmBookingException() {
-
-        when(bookingClient.confirmBooking(anyInt(), anyString()))
-                .thenThrow(new RuntimeException("Confirm booking error"));
-
-        assertThrows(
-                RuntimeException.class,
-                () -> userService.confirmBooking(10, "Bearer token")
-        );
-    }
-
-    @Test
-    void testCancelBookingSuccess() {
-
-        BookingResponse response = BookingResponse.builder()
-                .bookingId(10)
-                .bookingStatus(BookingStatus.CANCELLED)
-                .build();
-
-        when(bookingClient.cancelBooking(10, "Bearer token"))
-                .thenReturn(response);
-
-        BookingResponse result =
-                userService.cancelBooking(10, "Bearer token");
-
-        assertNotNull(result);
-        assertEquals(BookingStatus.CANCELLED, result.getBookingStatus());
-
-        verify(bookingClient).cancelBooking(10, "Bearer token");
-    }
-
-    @Test
-    void testCancelBookingException() {
-
-        when(bookingClient.cancelBooking(anyInt(), anyString()))
-                .thenThrow(new RuntimeException("Cancel booking error"));
-
-        assertThrows(
-                RuntimeException.class,
-                () -> userService.cancelBooking(10, "Bearer token")
-        );
     }
 }
