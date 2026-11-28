@@ -143,6 +143,21 @@ class BookingServiceTest {
         verifyNoInteractions(bookingrepo, seatholdrepo);
     }
 
+    @Test
+    void checkAvailabilityPreservesScheduledBookingOpening() {
+        LocalDateTime opening = LocalDateTime.of(2031, 2, 1, 9, 0);
+        when(eventClient.checkAvailability(101)).thenReturn(EventResponse.builder()
+                .eventId(101).eventName("Scheduled event").totalSeats(100).availableSeats(0)
+                .bookingOpen(false).bookingAvailableFrom(opening).build());
+
+        AvailabilityResponse response = bookingService.checkAvailability(101);
+
+        assertEquals(Boolean.FALSE, response.getBookingOpen());
+        assertEquals(opening, response.getBookingAvailableFrom());
+        assertEquals(0, response.getAvailableSeats());
+        verifyNoInteractions(bookingrepo, seatholdrepo);
+    }
+
     // 2. HOLD SEATS
 
     @Test

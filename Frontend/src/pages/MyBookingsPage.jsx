@@ -47,7 +47,7 @@ export default function MyBookingsPage() {
           <span className="eyebrow">Your booking</span>
           <h1>Find your<br /><em>way back in.</em></h1>
           <p>All bookings for your account appear below, on any device. Open a booking to confirm it or cancel your tickets.</p>
-          <form className="booking-search" onSubmit={handleLookup}>
+          <form className="booking-search" noValidate onSubmit={handleLookup}>
             <Search size={20} />
             <input type="number" min="1" value={bookingId} onChange={(event) => setBookingId(event.target.value)} placeholder="Enter booking ID, e.g. 42" aria-label="Booking ID" />
             <button className="button button--dark" type="submit">Find booking <ArrowRight size={17} /></button>

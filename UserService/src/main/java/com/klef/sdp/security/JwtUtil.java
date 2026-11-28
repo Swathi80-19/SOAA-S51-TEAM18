@@ -6,6 +6,7 @@ import java.util.Date;
 import javax.crypto.SecretKey;
 
 import org.springframework.stereotype.Component;
+import org.springframework.beans.factory.annotation.Value;
 
 import com.klef.sdp.entity.Role;
 
@@ -16,13 +17,13 @@ import io.jsonwebtoken.security.Keys;
 @Component
 public class JwtUtil {
 
-    private static final String SECRET_KEY =
-            "mySecretKeyForSDPProjectAuthentication123456789";
+    @Value("${jwt.secret}")
+    private String secretKey;
 
     private SecretKey getSigningKey() {
 
         return Keys.hmacShaKeyFor(
-                SECRET_KEY.getBytes(
+                secretKey.getBytes(
                         StandardCharsets.UTF_8
                 )
         );
@@ -34,11 +35,13 @@ public class JwtUtil {
 
     public String generateToken(
             String email,
-            Role role) {
+            Role role,
+            Integer userId) {
 
         return Jwts.builder()
 
                 .subject(email)
+                .claim("userId", userId)
 
                 .claim(
                         "role",
@@ -55,7 +58,7 @@ public class JwtUtil {
                 )
 
                 .signWith(
-                        getSigningKey()
+                        getSigningKey(), Jwts.SIG.HS256
                 )
 
                 .compact();

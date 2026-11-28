@@ -18,6 +18,11 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.cloud.circuitbreaker.resilience4j.Resilience4JCircuitBreakerFactory;
+import org.springframework.cloud.circuitbreaker.resilience4j.Resilience4JConfigurationProperties;
+
+import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
+import io.github.resilience4j.timelimiter.TimeLimiterRegistry;
 
 import com.klef.sdp.client.BookingClient;
 import com.klef.sdp.dto.EventRequest;
@@ -48,6 +53,13 @@ class EventServiceTest {
 
         ReflectionTestUtils.setField(
                 eventService, "bookingclient", bookingclient);
+
+        Resilience4JConfigurationProperties breakerProperties = new Resilience4JConfigurationProperties();
+        breakerProperties.setDisableTimeLimiter(true);
+        breakerProperties.setDisableThreadPool(true);
+        ReflectionTestUtils.setField(eventService, "circuitBreakerFactory",
+                new Resilience4JCircuitBreakerFactory(CircuitBreakerRegistry.ofDefaults(),
+                        TimeLimiterRegistry.ofDefaults(), null, breakerProperties));
     }
 
     // Helper methods
@@ -220,6 +232,8 @@ class EventServiceTest {
     void removeEventByIdSuccess() {
 
         Event event = createEvent();
+        event.setHeldSeats(0);
+        event.setBookedSeats(0);
 
         when(repo.findByEventId(1))
                 .thenReturn(Optional.of(event));
@@ -228,6 +242,14 @@ class EventServiceTest {
                 () -> eventService.removeEventById(1));
 
         verify(repo).delete(event);
+    }
+
+    @Test
+    void removeEventCannotDeleteReservedTickets() {
+        Event event = createEvent();
+        when(repo.findByEventId(1)).thenReturn(Optional.of(event));
+        assertThrows(IllegalArgumentException.class, () -> eventService.removeEventById(1));
+        verify(repo, never()).delete(any(Event.class));
     }
 
     @Test
@@ -464,9 +486,8 @@ class EventServiceTest {
         when(bookingclient.displayUsersByEventId(1))
                 .thenThrow(new RuntimeException("Booking Service unavailable"));
 
-        assertThrows(
-                RuntimeException.class,
-                () -> eventService.getUsersByEventId(1));
+        assertTrue(eventService.getUsersByEventId(1).isEmpty());
+        verify(bookingclient).displayUsersByEventId(1);
     }
 
     // 12. FIND EVENTS BY PRICE LESS THAN

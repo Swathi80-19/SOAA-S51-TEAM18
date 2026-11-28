@@ -19,6 +19,8 @@ import lombok.NoArgsConstructor;
 public class EventResponse {
 
     private int eventId;
+    private LocalDateTime bookingAvailableFrom;
+    private Boolean bookingOpen;
 	private String eventName;
 	private int totalSeats;
 	private int availableSeats;

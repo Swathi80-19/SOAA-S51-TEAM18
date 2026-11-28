@@ -47,7 +47,7 @@ export function AuthProvider({ children }) {
       const profile = await authApi.profile({ headers: { Authorization: `Bearer ${data.token}` } });
       localStorage.setItem('sf_token', data.token);
       setUser(publicProfile(profile.data));
-      return { success: true };
+      return { success: true, user: publicProfile(profile.data) };
     } catch (error) {
       return { success: false, message: getApiError(error, 'Sign in failed.') };
     } finally {

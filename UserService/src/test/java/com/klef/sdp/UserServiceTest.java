@@ -389,7 +389,7 @@ class UserServiceTest {
                 "encodedPassword"
         )).thenReturn(true);
 
-        when(jwtUtil.generateToken("test@gmail.com", Role.USER))
+        when(jwtUtil.generateToken("test@gmail.com", Role.USER, 1))
                 .thenReturn("mock-jwt-token");
 
         LoginResponse response = userService.login(request);
@@ -398,7 +398,7 @@ class UserServiceTest {
         assertEquals("mock-jwt-token", response.getToken());
         assertEquals("Login successful", response.getMessage());
 
-        verify(jwtUtil).generateToken("test@gmail.com", Role.USER);
+        verify(jwtUtil).generateToken("test@gmail.com", Role.USER, 1);
     }
 
     @Test
@@ -422,7 +422,7 @@ class UserServiceTest {
                 exception.getMessage()
         );
 
-        verify(jwtUtil, never()).generateToken(anyString(), any());
+        verify(jwtUtil, never()).generateToken(anyString(), any(), any());
     }
 
     @Test
@@ -451,7 +451,7 @@ class UserServiceTest {
                 exception.getMessage()
         );
 
-        verify(jwtUtil, never()).generateToken(anyString(), any());
+        verify(jwtUtil, never()).generateToken(anyString(), any(), any());
     }
 
     @Test
@@ -473,7 +473,7 @@ class UserServiceTest {
                 () -> userService.login(request)
         );
 
-        verify(jwtUtil, never()).generateToken(anyString(), any());
+        verify(jwtUtil, never()).generateToken(anyString(), any(), any());
     }
 
     // =====================================================

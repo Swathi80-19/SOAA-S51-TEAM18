@@ -26,12 +26,14 @@ If some services are already running from your IDE, use `npm start -- --reuse-ex
 |---|---:|---|
 | Frontend | 5173 | React customer application |
 | API Gateway | 8000 | Routes `/users`, `/events`, and `/bookings` |
-| UserService | 8081 | Registration, JWT sessions, profile, owned booking actions |
+| UserService | 8081 | Registration, JWT issuance, profile |
 | EventService | 8082 | Event catalog and atomic seat inventory |
-| BookingService | 8083 | Holds, confirmation, cancellation, expiry, booking history |
+| BookingService | 8083 | JWT validation, owned holds, confirmation, cancellation, expiry, booking history |
 | EurekaServer | 8761 | Service registry |
 
-The browser sends `/api/*` to Vite. Vite removes `/api` and forwards to the gateway; the gateway forwards to the appropriate service. Customer booking actions go through UserService, which derives the user ID from the signed-in profile and checks ownership. EventService and BookingService communicate through their configurable Feign clients.
+The browser sends `/api/*` to Vite. Vite removes `/api` and forwards to the gateway; the gateway forwards `/users/**` to UserService and `/bookings/**` directly to BookingService. UserService issues JWTs containing the signed customer `userId`. BookingService validates the signature and expiration locally, derives the customer ID from the token, and checks ownership without calling UserService. EventService and BookingService communicate through their configurable Feign clients.
+
+UserService, BookingService, and EventService use the same `JWT_SECRET` environment variable (at least 32 UTF-8 bytes). The existing development key remains the default. After upgrading from tokens without `userId`, sign out and sign in once to obtain a new token. Existing `/bookings/displayBooking/{bookingId}` and `/bookings/user/{userId}` routes also enforce ownership; customer history is available at `GET /bookings`.
 
 For separate terminals, run `mvn spring-boot:run` inside each service folder and `npm run dev` from this root for the frontend. The root `npm run dev` command starts only the frontend; `npm start` starts the complete stack.
 
@@ -91,5 +93,5 @@ Browser tests exercise real registration and JWT session restoration, the live c
 - The customer frontend is connected; payment processing is not implemented.
 - Event DTOs currently have no venue, city, or artist fields, so missing details are shown as unannounced rather than fabricated.
 - For a static production frontend, the hosting reverse proxy must forward `/api/*` to the gateway with `/api` stripped. Vite's development proxy is not part of `dist`.
-- Internal booking and inventory endpoints remain directly exposed by the current backend. Customer routes check ownership, but internal endpoint isolation and deployment authorization still require a separate security pass.
+- Booking actions and history require a valid JWT and enforce ownership. Public availability and attendee lookup remain available for the existing catalog flow. Internal inventory endpoint isolation and deployment authorization still require a separate security pass.
 - See [Frontend/README.md](Frontend/README.md) for frontend-specific configuration.

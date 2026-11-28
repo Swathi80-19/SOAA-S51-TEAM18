@@ -32,14 +32,18 @@ const normalizeAvailability = ({ data, ...response }) => ({
 
 export const bookingApi = {
   checkAvailability: (eventId, config) => api.get(`/bookings/availability/${eventId}`, config).then(normalizeAvailability),
-  holdSeats: ({ eventId, seatCount }) => api.post('/users/bookings/hold', { eventId, seatCount }),
-  confirmBooking: (bookingId) => api.post(`/users/bookings/confirm/${bookingId}`),
-  cancelBooking: (bookingId) => api.post(`/users/bookings/cancel/${bookingId}`),
-  getBooking: (bookingId, config) => api.get(`/users/bookings/${bookingId}`, config),
-  getMyBookings: (config) => api.get('/users/bookings', config),
+  holdSeats: ({ eventId, seatCount }) => api.post('/bookings/hold', { eventId, seatCount }),
+  confirmBooking: (bookingId) => api.post(`/bookings/confirm/${bookingId}`),
+  cancelBooking: (bookingId) => api.post(`/bookings/cancel/${bookingId}`),
+  getBooking: (bookingId, config) => api.get(`/bookings/displayBooking/${bookingId}`, config),
+  getMyBookings: (config) => api.get('/bookings', config),
 };
 
 export const eventApi = {
+  create: (event) => api.post('/events/addEvent', event),
+  update: (eventId, event) => api.put(`/events/updateEventById/${eventId}`, event),
+  remove: (eventId) => api.delete(`/events/removeEventById/${eventId}`),
+  attendees: (eventId, config) => api.get(`/events/users/${eventId}`, config),
   getAllEvents: async (config) => {
     const response = await api.get('/events/displayEvents', config);
     if (!Array.isArray(response.data)) throw new Error('EventService returned an invalid event list.');

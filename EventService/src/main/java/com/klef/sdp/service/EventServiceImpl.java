@@ -113,6 +113,9 @@ public class EventServiceImpl implements EventService{
 	public void removeEventById(int eventId) {
 		Event event= repo.findByEventId(eventId).orElseThrow(() ->
 								new EventNotFoundException("Event not found"+eventId));
+		if (event.getHeldSeats() > 0 || event.getBookedSeats() > 0) {
+			throw new IllegalArgumentException("Events with held or confirmed tickets cannot be deleted.");
+		}
 		repo.delete(event);
 		
 		System.out.print("Event Deleted Successfully!");

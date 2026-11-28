@@ -6,7 +6,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import com.klef.sdp.client.BookingClient;
 import com.klef.sdp.dto.LoginRequest;
 import com.klef.sdp.dto.LoginResponse;
 import com.klef.sdp.dto.RegisterRequest;
@@ -27,8 +26,7 @@ public class UserServiceImpl implements UserService {
     public UserServiceImpl(
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
-            JwtUtil jwtUtil,
-            BookingClient bookingClient) {
+            JwtUtil jwtUtil) {
 
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
@@ -130,7 +128,8 @@ public class UserServiceImpl implements UserService {
         String token =
                 jwtUtil.generateToken(
                         user.getEmail(),
-                        user.getRole()
+                        user.getRole(),
+                        user.getId()
                 );
 
         return new LoginResponse(
