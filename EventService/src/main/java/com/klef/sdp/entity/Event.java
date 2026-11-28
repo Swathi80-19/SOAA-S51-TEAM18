@@ -13,6 +13,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.PositiveOrZero;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -37,6 +38,7 @@ public class Event {
 	private int totalSeats;
 	
 	@Column(name="available_seats",nullable=false)
+	@PositiveOrZero(message="Available seats cannot be negative")
 	private int availableSeats;
 	
 	@Column(name="event_date",nullable=false)
@@ -46,6 +48,7 @@ public class Event {
 	private LocalTime eventTime;
 	
 	@Column(nullable=false)
+	@PositiveOrZero(message="Price cannot be negative")
 	private double price;
 	
 	@Column(nullable=false)

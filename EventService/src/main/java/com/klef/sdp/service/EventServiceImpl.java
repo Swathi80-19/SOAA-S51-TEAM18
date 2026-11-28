@@ -3,6 +3,7 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.cloud.client.circuitbreaker.CircuitBreakerFactory;
 
 import com.klef.sdp.client.BookingClient;
 import com.klef.sdp.dto.EventRequest;
@@ -23,6 +24,9 @@ public class EventServiceImpl implements EventService{
 	
 	@Autowired
 	private BookingClient bookingclient;
+
+	@Autowired
+	private CircuitBreakerFactory<?, ?> circuitBreakerFactory;
 
 	@Override
 	public EventResponse addEvent(EventRequest e) {
@@ -155,8 +159,14 @@ public class EventServiceImpl implements EventService{
 	
 	@Override
 	public List<UserResponse> getUsersByEventId(int eventId) {
-		// TODO Auto-generated method stub
-		return bookingclient.displayUsersByEventId(eventId);
+		return circuitBreakerFactory.create("BookingService").run(
+				() -> bookingclient.displayUsersByEventId(eventId),
+				throwable -> usersByEventFallback(eventId, throwable));
+	}
+
+	public List<UserResponse> usersByEventFallback(int eventId, Throwable throwable) {
+		System.out.println("Unable to fetch users for event: " + eventId);
+		return List.of();
 	}
 
 	@Override
