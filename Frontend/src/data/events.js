@@ -1,5 +1,12 @@
 const PALETTES = ['poster-violet', 'poster-sun', 'poster-blue', 'poster-coral', 'poster-ink'];
 
+export function formatBookingOpening(value) {
+  if (!value) return 'at the announced time';
+  const instant = new Date(/(Z|[+-]\d{2}:\d{2})$/.test(value) ? value : `${value}+05:30`);
+  if (Number.isNaN(instant.getTime())) return 'at the announced time';
+  return `${new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' }).format(instant)} IST`;
+}
+
 export function normalizeEvent(event) {
   if (!event || !Number.isInteger(Number(event.eventId)) || Number(event.eventId) <= 0) {
     throw new Error('EventService returned an invalid event.');

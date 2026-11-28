@@ -5,11 +5,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
 import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
-import feign.FeignException;
-import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 
 import com.klef.sdp.client.EventClient;
 import com.klef.sdp.dto.AvailabilityResponse;
@@ -26,6 +24,8 @@ import com.klef.sdp.exception.InsufficientSeatsException;
 import com.klef.sdp.repository.BookingRepository;
 import com.klef.sdp.repository.SeatHoldRepository;
 
+import feign.FeignException;
+import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -44,14 +44,16 @@ public class BookingServiceImpl implements BookingService {
 
     @Override
     @CircuitBreaker(
-        name = "EventService", 
+        name = "EventService",
         fallbackMethod = "eventServiceFallback"
-    ) 
+    )
     public AvailabilityResponse checkAvailability(int eventId) {
         EventResponse inventory = eventClient.checkAvailability(eventId);
 
         return AvailabilityResponse.builder()
                 .eventId(inventory.getEventId())
+                .bookingAvailableFrom(inventory.getBookingAvailableFrom())
+                .bookingOpen(inventory.getBookingOpen())
                 .totalSeats(inventory.getTotalSeats())
                 .availableSeats(inventory.getAvailableSeats())
                 .eventName(inventory.getEventName())
@@ -65,13 +67,13 @@ public class BookingServiceImpl implements BookingService {
     }
 
     @Override
-    @Transactional 
+    @Transactional
     @CircuitBreaker(
-        name = "EventService", 
+        name = "EventService",
         fallbackMethod = "eventServiceFallback"
-    ) 
+    )
     public BookingResponse holdSeats(HoldRequest request) {
-        //atomically hold the requested seats 
+        //atomically hold the requested seats
         boolean seatsHeld = eventClient.holdSeats(
             request.getEventId(),
             request.getSeatCount()
@@ -82,14 +84,14 @@ public class BookingServiceImpl implements BookingService {
             throw new InsufficientSeatsException("Not enough seats are available");
         }
 
-        //create the booking 
+        //create the booking
         Booking booking = Booking.builder()
             .userId(request.getUserId())
             .eventId(request.getEventId())
             .seatsBooked(request.getSeatCount())
             .bookingStatus(BookingStatus.HELD)
             .build();
-        
+
         booking = bookingrepo.save(booking);
 
         //create the temporary hold
@@ -100,7 +102,7 @@ public class BookingServiceImpl implements BookingService {
             .seatCount(request.getSeatCount())
             .expiresAt(LocalDateTime.now().plusMinutes(5))
             .holdStatus(HoldStatus.ACTIVE)
-            .build(); 
+            .build();
 
         seatholdrepo.save(seatHold);
 
@@ -118,12 +120,12 @@ public class BookingServiceImpl implements BookingService {
     @Override
     @Transactional
     @CircuitBreaker(
-        name = "EventService", 
+        name = "EventService",
         fallbackMethod = "eventServiceFallback1"
-    ) 
+    )
     public BookingResponse confirmBooking(int bookingId) {
         Booking booking = bookingrepo.findById(bookingId)
-            .orElseThrow(() -> 
+            .orElseThrow(() ->
                 new BookingNotFoundException("Booking Not Found"));
 
         if (booking.getBookingStatus() != BookingStatus.HELD){
@@ -133,7 +135,7 @@ public class BookingServiceImpl implements BookingService {
         SeatHold seatHold = seatholdrepo.findByBookingIdAndHoldStatus(bookingId, HoldStatus.ACTIVE)
             .orElseThrow(() ->
                 new RuntimeException("Active seat hold not found"));
-        
+
         if (!seatHold.getExpiresAt().isAfter(LocalDateTime.now())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "This seat hold has expired. Please book again.");
         }
@@ -164,15 +166,15 @@ public class BookingServiceImpl implements BookingService {
             .bookingStatus(booking.getBookingStatus())
             .createdAt(booking.getCreatedAt())
             .updatedAt(booking.getUpdatedAt())
-            .build(); 
+            .build();
     }
 
     @Override
     @Transactional
     @CircuitBreaker(
-        name = "EventService", 
+        name = "EventService",
         fallbackMethod = "eventServiceFallback1"
-    ) 
+    )
     public BookingResponse cancelBooking(int bookingId) {
 
         Booking booking = bookingrepo.findById(bookingId)
@@ -246,9 +248,9 @@ public class BookingServiceImpl implements BookingService {
     @Override
     public BookingResponse getBookingById(int bookingId) {
         Booking booking = bookingrepo.findById(bookingId)
-            .orElseThrow(() -> 
+            .orElseThrow(() ->
                 new BookingNotFoundException("Booking Not Found."));
-        
+
         return BookingResponse.builder()
             .bookingId(booking.getBookingId())
             .eventId(booking.getEventId())
@@ -257,13 +259,13 @@ public class BookingServiceImpl implements BookingService {
             .bookingStatus(booking.getBookingStatus())
             .createdAt(booking.getCreatedAt())
             .updatedAt(booking.getUpdatedAt())
-            .build(); 
-    } 
+            .build();
+    }
 
-    @Override 
+    @Override
     @Transactional
     @CircuitBreaker(
-        name = "EventService", 
+        name = "EventService",
         fallbackMethod = "eventServiceFallback"
     )
     public void releaseExpiredHolds() {

@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { eventApi, getApiError } from '../api';
 
 const EventsContext = createContext(null);
@@ -7,16 +7,18 @@ export function EventsProvider({ children }) {
   const [events, setEvents] = useState([]);
   const [status, setStatus] = useState('loading');
   const [error, setError] = useState('');
+  const requestVersion = useRef(0);
   const refresh = useCallback(async (signal) => {
+    const version = ++requestVersion.current;
     setStatus('loading');
     setError('');
     try {
       const response = await eventApi.getAllEvents({ signal });
-      if (signal?.aborted) return;
+      if (signal?.aborted || version !== requestVersion.current) return;
       setEvents(response.data);
       setStatus('ready');
     } catch (requestError) {
-      if (signal?.aborted) return;
+      if (signal?.aborted || version !== requestVersion.current) return;
       setError(getApiError(requestError));
       setStatus('error');
     }

@@ -2,12 +2,15 @@ import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { LogOut, Menu, Ticket, UserRound, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { homeFor, isOrganizer } from '../utils/roles';
 
 export default function Navbar() {
   const { user, logout } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const links = [
+  const links = isOrganizer(user) ? [
+    { to: '/organizer', label: 'Manage events' },
+  ] : [
     { to: '/', label: 'Home' },
     { to: '/events', label: 'Events' },
     { to: '/my-bookings', label: 'My bookings' },
@@ -16,7 +19,7 @@ export default function Navbar() {
   return (
     <header className="site-header">
       <nav className="nav-shell" aria-label="Main navigation">
-        <Link to="/" className="brand" aria-label="StageFront home">
+        <Link to={homeFor(user)} className="brand" aria-label="StageFront home">
           <span className="brand-mark"><Ticket size={19} strokeWidth={2.4} /></span>
           <span>StageFront</span>
         </Link>
@@ -39,6 +42,7 @@ export default function Navbar() {
             <div className="user-menu">
               <span className="user-avatar"><UserRound size={16} /></span>
               <span className="user-name">{user.name || user.email}</span>
+              {isOrganizer(user) && <span className="role-label">Organizer</span>}
               <button onClick={logout} className="icon-button" aria-label="Sign out" title="Sign out">
                 <LogOut size={17} />
               </button>

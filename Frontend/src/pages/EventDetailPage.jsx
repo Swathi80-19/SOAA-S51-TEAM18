@@ -6,7 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import { useEvents } from '../context/EventsContext';
 import EventPoster from '../components/EventPoster';
 import SeatAvailability from '../components/SeatAvailability';
-import { formatCurrency, formatEventDate, formatEventTime } from '../data/events';
+import { formatBookingOpening, formatCurrency, formatEventDate, formatEventTime } from '../data/events';
 import useEvent from '../hooks/useEvent';
 
 export default function EventDetailPage() {
@@ -81,7 +81,8 @@ export default function EventDetailPage() {
     }
   };
 
-  const canHold = availabilityState === 'live' && availability?.availableSeats >= seatCount;
+  const scheduled = availabilityState === 'live' && availability?.bookingOpen === false;
+  const canHold = availabilityState === 'live' && !scheduled && availability?.availableSeats >= seatCount;
 
   return (
     <div className="page-wrap event-detail-page">
@@ -111,7 +112,7 @@ export default function EventDetailPage() {
             {availabilityState === 'loading' && (
               <div className="availability-loading"><span className="spinner" /><p>Checking live inventory…</p></div>
             )}
-            {availabilityState === 'live' && availability && <SeatAvailability {...availability} />}
+            {availabilityState === 'live' && availability && (scheduled ? <div className="service-notice" role="status"><span className="service-notice-icon"><Clock3 size={20} /></span><div><strong>Bookings are not open yet</strong><p>Bookings open {formatBookingOpening(availability.bookingAvailableFrom)}.</p></div></div> : <SeatAvailability {...availability} />)}
             {availabilityState === 'offline' && (
               <div className="service-notice">
                 <span className="service-notice-icon"><RefreshCw size={20} /></span>
@@ -134,7 +135,7 @@ export default function EventDetailPage() {
 
             {error && <div className="form-alert" role="alert">{error}</div>}
             <button className="button button--coral button--full" onClick={handleHold} disabled={holding || !canHold}>
-              {holding ? <><span className="spinner spinner--small" /> Holding seats…</> : user ? 'Hold seats for 5 minutes' : 'Sign in to book'}
+              {holding ? <><span className="spinner spinner--small" /> Holding seats…</> : scheduled ? 'Bookings open soon' : user ? 'Hold seats for 5 minutes' : 'Sign in to book'}
             </button>
             <p className="secure-note"><ShieldCheck size={15} /> Seats are reserved for five minutes. No online payment is collected.</p>
           </aside>

@@ -1,0 +1,18 @@
+{
+  "profile": "product-admin",
+  "sourceRoots": ["Frontend/src"],
+  "locale": "en-IN",
+  "canonicalMap": "UX-CONTRACT.md",
+  "requiredCapabilities": ["Form", "Date", "Scrollbar", "Toast", "CRUD"],
+  "ownership": { "Date": "native" },
+  "requiredCommands": ["lint", "build", "e2e"],
+  "commands": {
+    "lint": "npm --prefix Frontend run lint",
+    "build": "npm --prefix Frontend run build",
+    "e2e": "npm --prefix Frontend run test:integration"
+  },
+  "evidence": {
+    "crudFullFlow": "Frontend/tests/integration.spec.js",
+    "failurePaths": "Frontend/tests/integration.spec.js"
+  }
+}
