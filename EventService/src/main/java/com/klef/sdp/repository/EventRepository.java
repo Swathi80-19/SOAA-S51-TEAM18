@@ -22,6 +22,10 @@ public interface EventRepository extends JpaRepository<Event, Integer>{
 
 	List<Event> findByLocationContainingIgnoreCase(String location);
 
+	List<Event> findByCategoryContainingIgnoreCase(String category);
+
+	List<Event> findBySubcategoryContainingIgnoreCase(String subcategory);
+
 	@Modifying
 	@Query("""
 		UPDATE Event e

@@ -19,6 +19,10 @@ public class EventRequest {
 	private String eventName;
 
 	private String location;
+
+	private String category;
+
+	private String subcategory;
 	
 	@NotNull(message="Total Seats is required")
 	private int totalSeats;

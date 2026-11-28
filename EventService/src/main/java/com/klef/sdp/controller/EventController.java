@@ -24,6 +24,16 @@ import com.klef.sdp.dto.UserResponse;
 @RequestMapping("/events")
 public class EventController {
 
+	@GetMapping("/search/category/{category}")
+	public ResponseEntity<List<EventResponse>> findEventsByCategory(@PathVariable String category) {
+		return ResponseEntity.ok(service.findEventsByCategory(category));
+	}
+
+	@GetMapping("/search/subcategory/{subcategory}")
+	public ResponseEntity<List<EventResponse>> findEventsBySubcategory(@PathVariable String subcategory) {
+		return ResponseEntity.ok(service.findEventsBySubcategory(subcategory));
+	}
+
 	@GetMapping("/search")
 	public ResponseEntity<List<EventResponse>> findEventsByLocation(@RequestParam String location) {
 		return ResponseEntity.ok(service.findEventsByLocation(location));

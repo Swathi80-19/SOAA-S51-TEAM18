@@ -31,4 +31,8 @@ public interface EventService {
 	List<EventResponse> findEventsByPriceLessThan(double price);
 
 	List<EventResponse> findEventsByLocation(String location);
+
+	List<EventResponse> findEventsByCategory(String category);
+
+	List<EventResponse> findEventsBySubcategory(String subcategory);
 }

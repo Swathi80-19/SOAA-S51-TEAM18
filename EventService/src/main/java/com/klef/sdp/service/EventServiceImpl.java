@@ -34,6 +34,8 @@ public class EventServiceImpl implements EventService{
 		Event es = Event.builder()
 			.eventName(e.getEventName())
 			.location(e.getLocation())
+			.category(e.getCategory())
+			.subcategory(e.getSubcategory())
 			.eventTime(e.getEventTime())
 			.totalSeats(e.getTotalSeats())
 			.availableSeats(e.getTotalSeats())
@@ -54,6 +56,8 @@ public class EventServiceImpl implements EventService{
 				.eventId(e.getEventId())
 				.eventName(e.getEventName())
 				.location(e.getLocation())
+				.category(e.getCategory())
+				.subcategory(e.getSubcategory())
 				.eventDate(e.getEventDate())
 				.eventTime(e.getEventTime())
 				.createdAt(e.getCreatedAt())
@@ -74,6 +78,8 @@ public class EventServiceImpl implements EventService{
 
 		        event.setEventName(e.getEventName());
 		        event.setLocation(e.getLocation());
+		        event.setCategory(e.getCategory());
+		        event.setSubcategory(e.getSubcategory());
 		        int committedSeats = event.getHeldSeats() + event.getBookedSeats();
 		        if (e.getTotalSeats() < committedSeats) {
 		            throw new IllegalArgumentException("Capacity cannot be less than held and booked seats.");
@@ -196,6 +202,26 @@ public class EventServiceImpl implements EventService{
 			throw new IllegalArgumentException("Location is required");
 		}
 		return repo.findByLocationContainingIgnoreCase(location.trim()).stream()
+				.map(this::mapToResponse)
+				.toList();
+	}
+
+	@Override
+	public List<EventResponse> findEventsByCategory(String category) {
+		if (category == null || category.isBlank()) {
+			throw new IllegalArgumentException("Category is required");
+		}
+		return repo.findByCategoryContainingIgnoreCase(category.trim()).stream()
+				.map(this::mapToResponse)
+				.toList();
+	}
+
+	@Override
+	public List<EventResponse> findEventsBySubcategory(String subcategory) {
+		if (subcategory == null || subcategory.isBlank()) {
+			throw new IllegalArgumentException("Subcategory is required");
+		}
+		return repo.findBySubcategoryContainingIgnoreCase(subcategory.trim()).stream()
 				.map(this::mapToResponse)
 				.toList();
 	}
