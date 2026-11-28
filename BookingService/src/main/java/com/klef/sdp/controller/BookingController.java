@@ -55,6 +55,11 @@ public class BookingController {
         return ResponseEntity.ok(bookingService.getBookingsByUser(userId));
     }
 
+    @GetMapping
+    public ResponseEntity<List<BookingResponse>> getMyBookings(@AuthenticationPrincipal Jwt jwt) {
+        return ResponseEntity.ok(bookingService.getBookingsByUser(currentUserId(jwt)));
+    }
+
     @PostMapping("/hold")
     public ResponseEntity<BookingResponse> holdSeats(@Valid @RequestBody CustomerHoldRequest request,
             @AuthenticationPrincipal Jwt jwt) {

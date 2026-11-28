@@ -4,6 +4,11 @@ server {
     root /usr/share/nginx/html;
     index index.html;
 
+    # Inventory changes are internal BookingService-to-EventService calls.
+    location ^~ /api/events/inventory {
+        return 404;
+    }
+
     location /api/ {
         # The trailing slash removes /api/ before forwarding to the gateway.
         proxy_pass ${API_GATEWAY_URL}/;

@@ -11,11 +11,13 @@ COPY src ./src
 
 RUN chmod +x mvnw
 
-RUN ./mvnw clean package -DskipTests
+RUN --mount=type=cache,target=/root/.m2,sharing=locked ./mvnw -B -ntp clean package -DskipTests
 
 
 # Stage 2: Run Spring Boot application
 FROM eclipse-temurin:21-jre
+
+RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
