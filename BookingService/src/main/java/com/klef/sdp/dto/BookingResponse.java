@@ -1,6 +1,6 @@
 package com.klef.sdp.dto;
 
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 
 import com.klef.sdp.entity.BookingStatus;
 
@@ -19,6 +19,6 @@ public class BookingResponse {
     private int userId;
     private int seatsBooked;
     private BookingStatus bookingStatus;
-    private LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
+    private OffsetDateTime createdAt;
+    private OffsetDateTime updatedAt;
 }

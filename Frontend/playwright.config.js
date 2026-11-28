@@ -1,7 +1,7 @@
 import { defineConfig } from '@playwright/test';
 
 const service = (name, url) => ({
-  command: `mvn -B -ntp -f ../${name}/pom.xml -Dspring-boot.run.profiles=integration -Dspring-boot.run.jvmArguments=-Dspring.devtools.restart.enabled=false spring-boot:test-run`,
+  command: `mvn -B -ntp -f ../${name}/pom.xml -Dspring-boot.run.profiles=integration "-Dspring-boot.run.jvmArguments=-Dspring.devtools.restart.enabled=false -Duser.timezone=UTC" spring-boot:test-run`,
   url,
   timeout: 120000,
   reuseExistingServer: false,
