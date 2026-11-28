@@ -94,4 +94,3 @@ Browser tests exercise real registration and JWT session restoration, the live c
 - Event DTOs currently have no venue, city, or artist fields, so missing details are shown as unannounced rather than fabricated.
 - For a static production frontend, the hosting reverse proxy must forward `/api/*` to the gateway with `/api` stripped. Vite's development proxy is not part of `dist`.
 - Booking actions and history require a valid JWT and enforce ownership. Public availability and attendee lookup remain available for the existing catalog flow. Internal inventory endpoint isolation and deployment authorization still require a separate security pass.
-- See [Frontend/README.md](Frontend/README.md) for frontend-specific configuration.
