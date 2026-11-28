@@ -33,6 +33,7 @@ public class EventServiceImpl implements EventService{
 
 		Event es = Event.builder()
 			.eventName(e.getEventName())
+			.location(e.getLocation())
 			.eventTime(e.getEventTime())
 			.totalSeats(e.getTotalSeats())
 			.availableSeats(e.getTotalSeats())
@@ -52,6 +53,7 @@ public class EventServiceImpl implements EventService{
 		return EventResponse.builder()
 				.eventId(e.getEventId())
 				.eventName(e.getEventName())
+				.location(e.getLocation())
 				.eventDate(e.getEventDate())
 				.eventTime(e.getEventTime())
 				.createdAt(e.getCreatedAt())
@@ -71,6 +73,7 @@ public class EventServiceImpl implements EventService{
 								new EventNotFoundException("Event not found"+eventId));
 
 		        event.setEventName(e.getEventName());
+		        event.setLocation(e.getLocation());
 		        int committedSeats = event.getHeldSeats() + event.getBookedSeats();
 		        if (e.getTotalSeats() < committedSeats) {
 		            throw new IllegalArgumentException("Capacity cannot be less than held and booked seats.");
@@ -185,6 +188,16 @@ public class EventServiceImpl implements EventService{
 	    return e.stream()
 	            .map(this::mapToResponse)
 	            .toList();
+	}
+
+	@Override
+	public List<EventResponse> findEventsByLocation(String location) {
+		if (location == null || location.isBlank()) {
+			throw new IllegalArgumentException("Location is required");
+		}
+		return repo.findByLocationContainingIgnoreCase(location.trim()).stream()
+				.map(this::mapToResponse)
+				.toList();
 	}
 
 } 

@@ -33,6 +33,8 @@ public class Event {
 	
 	@Column(name="event",nullable=false)
 	private String eventName;
+
+	private String location;
 	
 	@Column(nullable=false,name="total_seats")
 	private int totalSeats;

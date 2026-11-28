@@ -19,6 +19,8 @@ public class EventResponse {
 
     private String eventName;
 
+    private String location;
+
     private int totalSeats;
 
     private int availableSeats;

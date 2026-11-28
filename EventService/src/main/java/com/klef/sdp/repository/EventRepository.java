@@ -20,6 +20,8 @@ public interface EventRepository extends JpaRepository<Event, Integer>{
 	
 	List<Event> findByPriceLessThan(double price);
 
+	List<Event> findByLocationContainingIgnoreCase(String location);
+
 	@Modifying
 	@Query("""
 		UPDATE Event e

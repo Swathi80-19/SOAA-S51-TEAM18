@@ -17,6 +17,8 @@ public class EventRequest {
 	
 	@NotNull(message="Event Name is Mandatory!")
 	private String eventName;
+
+	private String location;
 	
 	@NotNull(message="Total Seats is required")
 	private int totalSeats;
