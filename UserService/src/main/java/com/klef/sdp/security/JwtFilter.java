@@ -9,6 +9,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.authentication.BadCredentialsException;
+import com.klef.sdp.exception.AuthenticationRequiredEntryPoint;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
@@ -18,9 +20,11 @@ import org.springframework.web.filter.OncePerRequestFilter;
 public class JwtFilter extends OncePerRequestFilter {
 
     private final JwtUtil jwtUtil;
+    private final AuthenticationRequiredEntryPoint authenticationRequired;
 
-    public JwtFilter(JwtUtil jwtUtil) {
+    public JwtFilter(JwtUtil jwtUtil, AuthenticationRequiredEntryPoint authenticationRequired) {
         this.jwtUtil = jwtUtil;
+        this.authenticationRequired = authenticationRequired;
     }
 
     @Override
@@ -77,9 +81,8 @@ public class JwtFilter extends OncePerRequestFilter {
                 SecurityContextHolder
                         .clearContext();
 
-                response.setStatus(
-                        HttpServletResponse.SC_UNAUTHORIZED
-                );
+                authenticationRequired.commence(request, response,
+                        new BadCredentialsException("Invalid bearer token", e));
 
                 return;
             }

@@ -358,6 +358,10 @@ test.describe.serial('Frontend → gateway → real services', () => {
       const document = await docs.json();
       expect(document.openapi).toBeTruthy();
       expect(Object.keys(document.paths).length).toBeGreaterThan(0);
+      if (port === 18082) {
+        expect(document.paths['/events/addEvent'].post).toBeTruthy();
+        expect(Object.keys(document.paths).some((path) => path.startsWith('/events/inventory/'))).toBe(false);
+      }
       if (port === 18083) {
         expect(document.info.title).toBe('Booking Service API');
         expect(document.paths['/bookings/hold'].post).toBeTruthy();

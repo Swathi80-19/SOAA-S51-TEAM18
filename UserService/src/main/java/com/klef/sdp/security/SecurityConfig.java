@@ -3,6 +3,8 @@ package com.klef.sdp.security;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import com.klef.sdp.exception.AuthenticationRequiredEntryPoint;
+
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -29,13 +31,14 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
-            JwtFilter jwtFilter)
+            JwtFilter jwtFilter,
+            AuthenticationRequiredEntryPoint authenticationRequired)
             throws Exception {
 
         http
 
             .exceptionHandling(exceptions -> exceptions.authenticationEntryPoint(
-                (request, response, exception) -> response.setStatus(401)
+                authenticationRequired
             ))
 
             .csrf(csrf ->

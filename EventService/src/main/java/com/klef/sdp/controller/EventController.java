@@ -1,7 +1,5 @@
 package com.klef.sdp.controller;
 
-import com.klef.sdp.service.EventService;
-
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,6 +17,9 @@ import org.springframework.web.bind.annotation.RestController;
 import com.klef.sdp.dto.EventRequest;
 import com.klef.sdp.dto.EventResponse;
 import com.klef.sdp.dto.UserResponse;
+import com.klef.sdp.service.EventService;
+
+import io.swagger.v3.oas.annotations.Hidden;
 
 @RestController
 @RequestMapping("/events")
@@ -88,24 +89,28 @@ public class EventController {
 		
 	}
 
+	@Hidden
 	@PutMapping("/inventory/hold/{eventId}/{seatCount}")
 	public ResponseEntity<Boolean> holdSeats(@PathVariable int eventId, @PathVariable int seatCount) {
 
 		return ResponseEntity.ok(service.holdSeats(eventId, seatCount));
 	}
 
+	@Hidden
 	@PutMapping("/inventory/confirm/{eventId}/{seatCount}")
 	public ResponseEntity<Boolean> confirmSeats(@PathVariable int eventId, @PathVariable int seatCount) {
  
 		return ResponseEntity.ok(service.confirmSeats(eventId, seatCount));
 	}
 
+	@Hidden
 	@PutMapping("/inventory/release-held/{eventId}/{seatCount}")
 	public ResponseEntity<Boolean> releaseHeldSeats(@PathVariable int eventId, @PathVariable int seatCount) {
 
 		return ResponseEntity.ok(service.releaseHeldSeats(eventId, seatCount));
 	}
 
+	@Hidden
 	@PutMapping("/inventory/release-booked/{eventId}/{seatCount}")
 	public ResponseEntity<Boolean> releaseBookedSeats(@PathVariable int eventId, @PathVariable int seatCount) {
 

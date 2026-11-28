@@ -35,6 +35,8 @@ The browser sends `/api/*` to Vite. Vite removes `/api` and forwards to the gate
 
 UserService, BookingService, and EventService use the same `JWT_SECRET` environment variable (at least 32 UTF-8 bytes). The existing development key remains the default. After upgrading from tokens without `userId`, sign out and sign in once to obtain a new token. Existing `/bookings/displayBooking/{bookingId}` and `/bookings/user/{userId}` routes also enforce ownership; customer history is available at `GET /bookings`.
 
+Authentication failures on protected endpoints return HTTP `401` with JSON `{"status":401,"message":"Authentication Required"}` and a `WWW-Authenticate: Bearer` header. Each service handles these failures in Spring Security's `AuthenticationEntryPoint`, before controller exception handlers run. Authenticated callers without the required permissions still receive HTTP `403`.
+
 For separate terminals, run `mvn spring-boot:run` inside each service folder and `npm run dev` from this root for the frontend. The root `npm run dev` command starts only the frontend; `npm start` starts the complete stack.
 
 ## Database configuration
@@ -54,6 +56,8 @@ On another machine, supply the per-service environment variables:
 URLs/usernames have defaults in each service's `application.properties`; passwords do not. Alternatively create that service's ignored `database-local.properties` containing `spring.datasource.password=...`. File imports support launching from either the workspace root or the service folder. Standard Spring `SPRING_DATASOURCE_*` environment variables can also override properties when launching individual services.
 
 Normal startup uses the existing `spring.jpa.hibernate.ddl-auto=update` configuration. Tests never need hosted database credentials and must not use hosted databases for fixtures.
+
+`EventService/sample-events.sql` is an optional, manually executed sample catalog with six events and 100 available seats each. Run it only against the intended EventService database after schema creation. Rerunning skips matching events and preserves existing inventory; application startup does not run it. When replacing an event database while retaining booking history, keep new event IDs above existing booking references so old bookings cannot point to unrelated sample events.
 
 ## Verify the complete workspace
 
