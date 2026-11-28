@@ -23,6 +23,8 @@ public class EventRequest {
 	private String category;
 
 	private String subcategory;
+
+	private java.time.LocalDateTime bookingAvailableFrom;
 	
 	@NotNull(message="Total Seats is required")
 	private int totalSeats;

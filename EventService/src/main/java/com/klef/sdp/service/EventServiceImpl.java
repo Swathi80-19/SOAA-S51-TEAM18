@@ -45,6 +45,7 @@ public class EventServiceImpl implements EventService{
 			.location(e.getLocation())
 			.category(e.getCategory())
 			.subcategory(e.getSubcategory())
+			.bookingAvailableFrom(e.getBookingAvailableFrom())
 			.eventTime(e.getEventTime())
 			.totalSeats(e.getTotalSeats())
 			.availableSeats(e.getTotalSeats())
@@ -61,17 +62,20 @@ public class EventServiceImpl implements EventService{
 	}
 
 	public EventResponse mapToResponse(Event e) {
+		boolean bookingOpen = e.isBookingOpenAt(java.time.LocalDateTime.now(java.time.ZoneId.of("Asia/Kolkata")));
 		return EventResponse.builder()
 				.eventId(e.getEventId())
 				.eventName(e.getEventName())
 				.location(e.getLocation())
 				.category(e.getCategory())
 				.subcategory(e.getSubcategory())
+				.bookingAvailableFrom(e.getBookingAvailableFrom())
+				.bookingOpen(bookingOpen)
 				.eventDate(e.getEventDate())
 				.eventTime(e.getEventTime())
 				.createdAt(e.getCreatedAt())
 				.updatedAt(e.getUpdatedAt())
-				.availableSeats(e.getAvailableSeats())
+				.availableSeats(bookingOpen ? e.getAvailableSeats() : 0)
 				.heldSeats(e.getHeldSeats())
 				.bookedSeats(e.getBookedSeats())
 				.price(e.getPrice())
@@ -89,6 +93,7 @@ public class EventServiceImpl implements EventService{
 		        event.setLocation(e.getLocation());
 		        event.setCategory(e.getCategory());
 		        event.setSubcategory(e.getSubcategory());
+		        event.setBookingAvailableFrom(e.getBookingAvailableFrom());
 		        int committedSeats = event.getHeldSeats() + event.getBookedSeats();
 		        if (e.getTotalSeats() < committedSeats) {
 		            throw new IllegalArgumentException("Capacity cannot be less than held and booked seats.");

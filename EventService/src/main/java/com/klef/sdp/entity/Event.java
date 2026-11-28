@@ -39,6 +39,13 @@ public class Event {
 	private String category;
 
 	private String subcategory;
+
+	// Booking opening time in Asia/Kolkata; null means booking is already open.
+	private LocalDateTime bookingAvailableFrom;
+
+	public boolean isBookingOpenAt(LocalDateTime requestTime) {
+		return bookingAvailableFrom == null || !requestTime.isBefore(bookingAvailableFrom);
+	}
 	
 	@Column(nullable=false,name="total_seats")
 	private int totalSeats;

@@ -35,11 +35,19 @@ public interface EventRepository extends JpaRepository<Event, Integer>{
 			e.heldSeats = e.heldSeats + :seatCount
 		WHERE e.eventId = :eventId
 		AND e.availableSeats >= :seatCount
+		AND :seatCount > 0
+		AND (e.bookingAvailableFrom IS NULL OR e.bookingAvailableFrom <= :requestTime)
 	""")
-	int holdSeats(
+	int holdSeatsAt(
 		@Param("eventId") int eventId,
-		@Param("seatCount") int seatCount
+		@Param("seatCount") int seatCount,
+		@Param("requestTime") java.time.LocalDateTime requestTime
 	);
+
+	default int holdSeats(int eventId, int seatCount) {
+		return holdSeatsAt(eventId, seatCount,
+				java.time.LocalDateTime.now(java.time.ZoneId.of("Asia/Kolkata")));
+	}
 
 
 	@Modifying

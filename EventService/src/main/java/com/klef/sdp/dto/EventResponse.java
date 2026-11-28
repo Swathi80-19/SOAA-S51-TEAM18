@@ -25,6 +25,10 @@ public class EventResponse {
 
     private String subcategory;
 
+    private LocalDateTime bookingAvailableFrom;
+
+    private boolean bookingOpen;
+
     private int totalSeats;
 
     private int availableSeats;
