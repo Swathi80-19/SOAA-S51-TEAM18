@@ -62,10 +62,18 @@ test.describe.serial('Frontend → gateway → real services', () => {
     await expect(page.getByText('7:30 pm', { exact: false })).toBeVisible();
     await page.getByRole('button', { name: 'Hold seats for 5 minutes' }).click();
     await expect(page).toHaveURL(/\/bookings\/\d+$/);
+    // Backends run in UTC while the browser uses Asia/Kolkata, like EC2 users in India.
+    await expect(page.locator('.hold-timer output')).toHaveText(/^(4:[0-5]\d|5:00)$/);
+    await expect(page.getByRole('button', { name: 'Confirm booking', exact: true })).toBeEnabled();
+    await page.reload();
+    await expect(page.locator('.hold-timer output')).toHaveText(/^(4:[0-5]\d|5:00)$/);
     const bookingId = Number(page.url().split('/').at(-1));
     const headers = { Authorization: `Bearer ${token}` };
     const held = await request.get(`/api/bookings/displayBooking/${bookingId}`, { headers });
-    expect(await held.json()).toMatchObject({ userId: customerId, bookingStatus: 'HELD', seatsBooked: 1 });
+    const heldBooking = await held.json();
+    expect(heldBooking).toMatchObject({ userId: customerId, bookingStatus: 'HELD', seatsBooked: 1 });
+    expect(heldBooking.createdAt).toMatch(/(Z|\+00:00)$/);
+    expect(Math.abs(Date.now() - Date.parse(heldBooking.createdAt))).toBeLessThan(30000);
     const forbidden = await request.post(`/api/bookings/cancel/${bookingId}`, { headers: { Authorization: `Bearer ${otherToken}` } });
     expect(forbidden.status()).toBe(403);
     await page.getByRole('button', { name: 'Confirm booking', exact: true }).click();

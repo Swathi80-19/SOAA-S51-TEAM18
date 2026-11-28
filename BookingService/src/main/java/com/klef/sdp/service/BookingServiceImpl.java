@@ -1,6 +1,8 @@
 package com.klef.sdp.service;
 
 import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -112,8 +114,8 @@ public class BookingServiceImpl implements BookingService {
             .userId(booking.getUserId())
             .seatsBooked(booking.getSeatsBooked())
             .bookingStatus(booking.getBookingStatus())
-            .createdAt(booking.getCreatedAt())
-            .updatedAt(booking.getUpdatedAt())
+            .createdAt(timestampWithOffset(booking.getCreatedAt()))
+            .updatedAt(timestampWithOffset(booking.getUpdatedAt()))
             .build();
     }
 
@@ -164,8 +166,8 @@ public class BookingServiceImpl implements BookingService {
             .userId(booking.getUserId())
             .seatsBooked(booking.getSeatsBooked())
             .bookingStatus(booking.getBookingStatus())
-            .createdAt(booking.getCreatedAt())
-            .updatedAt(booking.getUpdatedAt())
+            .createdAt(timestampWithOffset(booking.getCreatedAt()))
+            .updatedAt(timestampWithOffset(booking.getUpdatedAt()))
             .build();
     }
 
@@ -240,8 +242,8 @@ public class BookingServiceImpl implements BookingService {
             .userId(booking.getUserId())
             .seatsBooked(booking.getSeatsBooked())
             .bookingStatus(booking.getBookingStatus())
-            .createdAt(booking.getCreatedAt())
-            .updatedAt(booking.getUpdatedAt())
+            .createdAt(timestampWithOffset(booking.getCreatedAt()))
+            .updatedAt(timestampWithOffset(booking.getUpdatedAt()))
             .build();
     }
 
@@ -257,8 +259,8 @@ public class BookingServiceImpl implements BookingService {
             .userId(booking.getUserId())
             .seatsBooked(booking.getSeatsBooked())
             .bookingStatus(booking.getBookingStatus())
-            .createdAt(booking.getCreatedAt())
-            .updatedAt(booking.getUpdatedAt())
+            .createdAt(timestampWithOffset(booking.getCreatedAt()))
+            .updatedAt(timestampWithOffset(booking.getUpdatedAt()))
             .build();
     }
 
@@ -309,9 +311,15 @@ public class BookingServiceImpl implements BookingService {
             .map(booking -> BookingResponse.builder()
                 .bookingId(booking.getBookingId()).eventId(booking.getEventId())
                 .userId(booking.getUserId()).seatsBooked(booking.getSeatsBooked())
-                .bookingStatus(booking.getBookingStatus()).createdAt(booking.getCreatedAt())
-                .updatedAt(booking.getUpdatedAt()).build())
+                .bookingStatus(booking.getBookingStatus()).createdAt(timestampWithOffset(booking.getCreatedAt()))
+                .updatedAt(timestampWithOffset(booking.getUpdatedAt())).build())
             .toList();
+    }
+
+    private OffsetDateTime timestampWithOffset(LocalDateTime timestamp) {
+        // Persistence timestamps use the server's local clock. Include its offset
+        // in the API so browsers interpret them as the same instant everywhere.
+        return timestamp == null ? null : timestamp.atZone(ZoneId.systemDefault()).toOffsetDateTime();
     }
 
     private RuntimeException eventFailure(Throwable throwable) {
