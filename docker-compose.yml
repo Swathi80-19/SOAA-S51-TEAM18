@@ -1,0 +1,213 @@
+name: microservices-deployment
+
+services:
+  postgresdb:
+    image: postgres:16-alpine
+    container_name: postgresdb
+    mem_limit: 512m
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: stagefront_userdb
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/postgres/init-databases.sql:/docker-entrypoint-initdb.d/01-init-databases.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d stagefront_userdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - microservices-network
+
+  eureka-server:
+    image: arpandutta030705/stagefront-eureka-server:latest
+    build:
+      context: ./EurekaServer
+      dockerfile: Dockerfile
+    container_name: eureka-server
+    ports:
+      - "127.0.0.1:8761:8761"
+    environment:
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=70.0
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS --max-time 4 http://localhost:8761/eureka/apps > /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 60s
+    restart: unless-stopped
+    networks:
+      - microservices-network
+
+  user-service:
+    image: arpandutta030705/stagefront-user-service:latest
+    build:
+      context: ./UserService
+      dockerfile: Dockerfile
+    container_name: user-service
+    ports:
+      - "127.0.0.1:8081:8081"
+    environment:
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=70.0
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgresdb:5432/stagefront_userdb
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env (at least 32 bytes)}
+      EVENT_SERVICE_URL: http://event-service:8082
+      BOOKING_SERVICE_URL: http://booking-service:8083
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: user-service
+    depends_on:
+      postgresdb:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+    mem_limit: 768m
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s --max-time 4 -o /dev/null -w '%{http_code}' http://localhost:8081/users/profile | grep -qx 401"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 60s
+    restart: unless-stopped
+    networks:
+      - microservices-network
+
+  event-service:
+    image: arpandutta030705/stagefront-event-service:latest
+    build:
+      context: ./EventService
+      dockerfile: Dockerfile
+    container_name: event-service
+    ports:
+      - "127.0.0.1:8082:8082"
+    environment:
+      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health,info
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=70.0
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgresdb:5432/stagefront_eventdb
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env (at least 32 bytes)}
+      BOOKING_SERVICE_URL: http://booking-service:8083
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: event-service
+    depends_on:
+      postgresdb:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+    mem_limit: 768m
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS --max-time 4 http://localhost:8082/events/ > /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 60s
+    restart: unless-stopped
+    networks:
+      - microservices-network
+
+  booking-service:
+    image: arpandutta030705/stagefront-booking-service:latest
+    build:
+      context: ./BookingService
+      dockerfile: Dockerfile
+    container_name: booking-service
+    ports:
+      - "127.0.0.1:8083:8083"
+    environment:
+      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health,info
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=70.0
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgresdb:5432/stagefront_bookingdb
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env (at least 32 bytes)}
+      EVENT_SERVICE_URL: http://event-service:8082
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: booking-service
+    depends_on:
+      postgresdb:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+    mem_limit: 768m
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS --max-time 4 http://localhost:8083/bookings/ > /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 60s
+    restart: unless-stopped
+    networks:
+      - microservices-network
+
+  api-gateway:
+    image: arpandutta030705/stagefront-api-gateway:latest
+    build:
+      context: ./APIGateway
+      dockerfile: Dockerfile
+    container_name: api-gateway
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health,info
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=70.0
+      USER_SERVICE_URL: http://user-service:8081
+      EVENT_SERVICE_URL: http://event-service:8082
+      BOOKING_SERVICE_URL: http://booking-service:8083
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: api-gateway
+    depends_on:
+      user-service:
+        condition: service_healthy
+      event-service:
+        condition: service_healthy
+      booking-service:
+        condition: service_healthy
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS --max-time 4 http://localhost:8000/actuator/health > /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 60s
+    restart: unless-stopped
+    networks:
+      - microservices-network
+
+  frontend:
+    image: arpandutta030705/stagefront-frontend:latest
+    build:
+      context: ./Frontend
+      dockerfile: Dockerfile
+    container_name: frontend
+    mem_limit: 128m
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    ports:
+      - "${FRONTEND_PORT:-5173}:80"
+    environment:
+      API_GATEWAY_URL: http://api-gateway:8000
+    depends_on:
+      api-gateway:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - microservices-network
+
+volumes:
+  postgres_data:
+
+networks:
+  microservices-network:
+    driver: bridge

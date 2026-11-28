@@ -43,3 +43,6 @@ build/
 .metadata/
 bin/
 *.class
+
+# Committed deployment variable template; real .env files stay ignored.
+!/.env.example

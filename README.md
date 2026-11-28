@@ -92,6 +92,51 @@ The imported tests are preserved, with assertions updated for the integrated beh
 
 Browser tests exercise real registration and JWT session restoration, the live catalog, availability, holds, confirmation, cancellation, restored inventory, account isolation, attendee lookup, invalid sessions, unavailable-catalog messaging, and Swagger documents.
 
+## Docker Compose
+
+Use Docker Engine with the Compose plugin on Linux. Allow roughly 8 GB RAM for this seven-container stack and its image builds. Ensure ports 5432, 8761, 8081, 8082, 8083, 8000, and the selected frontend port are available on the host. From the workspace root, copy `.env.example` to `.env`, fill `POSTGRES_PASSWORD` and a random `JWT_SECRET` of at least 32 bytes, then run:
+
+```powershell
+docker compose build
+docker compose up -d --wait --wait-timeout 300
+docker compose ps
+docker compose logs -f
+```
+
+The frontend is at `http://localhost:5173` by default (`FRONTEND_PORT` is configurable). The gateway at `http://localhost:8000`, Eureka at `http://localhost:8761`, backend ports, and PostgreSQL are bound to the Docker host's loopback interface. Only the frontend is published on all interfaces. Images use the `arpandutta030705/stagefront-*` names; the build command creates them locally without publishing to Docker Hub. Each Java image uses the same Java 21 build/runtime stages as BookingService, with curl installed for readiness checks. Compose waits for healthy dependencies before starting the gateway and frontend. Java containers have explicit memory limits.
+
+Compose starts PostgreSQL 16 with separate `stagefront_userdb`, `stagefront_eventdb`, and `stagefront_bookingdb` databases. These are fresh local databases, independent of the hosted Render data. `docker/postgres/init-databases.sql` runs only when the PostgreSQL volume is first initialized. `POSTGRES_PASSWORD` and `JWT_SECRET` are required environment variables, normally supplied in the ignored root `.env` file. Keep this file across deployments; changing `POSTGRES_PASSWORD` alone does not change the password in an already initialized database volume. All internal service URLs use Compose service names. The frontend proxy blocks `/api/events/inventory*`; internal inventory calls still work between containers.
+
+After EventService has started and created its tables, optionally load the sample events:
+
+```powershell
+Get-Content EventService/sample-events.sql | docker compose exec -T postgresdb psql -U postgres -d stagefront_eventdb
+```
+
+Use `docker compose down` to stop the project while preserving the `postgres_data` volume.
+
+### EC2 quick start
+
+Use a Linux instance with Docker Engine and the Compose plugin installed, sufficient disk space for images and the PostgreSQL volume, and outbound access to Docker Hub, Maven Central, and npm. In its security group, allow SSH only from your administration address and allow the selected frontend port (80 below) from the clients that need access. The application does not need public inbound access to PostgreSQL, Eureka, the gateway, or backend ports. See [EC2 security groups](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/creating-security-group.html).
+
+```bash
+git clone https://github.com/Swathi80-19/SOAA-S51-TEAM18.git
+cd SOAA-S51-TEAM18
+git checkout main
+# Create secrets once; preserve .env when updating the repository.
+if [ ! -f .env ]; then
+  (umask 077; printf 'POSTGRES_PASSWORD=%s\nJWT_SECRET=%s\nFRONTEND_PORT=80\n' \
+    "$(openssl rand -hex 24)" "$(openssl rand -hex 32)" > .env)
+fi
+COMPOSE_PARALLEL_LIMIT=1 docker compose build
+docker compose up -d --wait --wait-timeout 300
+docker compose ps
+# Optional catalog, after the services are healthy:
+docker compose exec -T postgresdb psql -U postgres -d stagefront_eventdb < EventService/sample-events.sql
+```
+
+Visit `http://<EC2-public-IP>` for this HTTP demonstration setup. Add a domain and HTTPS termination before real users sign in or make bookings over the internet. Back up the database volume and `.env`; image rebuilds do not copy Render records into the local PostgreSQL databases. `depends_on` readiness behavior is documented in [Docker Compose startup order](https://docs.docker.com/compose/how-tos/startup-order/).
+
 ## Scope and deployment notes
 
 - The customer frontend is connected; payment processing is not implemented.
