@@ -52,7 +52,7 @@ services:
       dockerfile: Dockerfile
     container_name: user-service
     ports:
-      - "127.0.0.1:8081:8081"
+      - "8081:8081"
     environment:
       JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=70.0
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgresdb:5432/stagefront_userdb
@@ -86,7 +86,7 @@ services:
       dockerfile: Dockerfile
     container_name: event-service
     ports:
-      - "127.0.0.1:8082:8082"
+      - "8082:8082"
     environment:
       MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health,info
       JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=70.0
@@ -120,7 +120,7 @@ services:
       dockerfile: Dockerfile
     container_name: booking-service
     ports:
-      - "127.0.0.1:8083:8083"
+      - "8083:8083"
     environment:
       MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health,info
       JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=70.0
